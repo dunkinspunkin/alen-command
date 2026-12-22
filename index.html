@@ -196,6 +196,8 @@
       z-index: 20;
     }
 
+    .tour-ghost { animation: tourFloat 2.4s ease-in-out infinite; }
+    @keyframes tourFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .mini-pixel-icon { width: 34px; height: 34px; image-rendering: pixelated; image-rendering: crisp-edges; object-fit: contain; }
     input[type="date"], input[type="time"] { color-scheme: dark; }
     input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.7; }
@@ -219,6 +221,8 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Help / Tour -->
+        <button id="helpTourBtn" type="button" aria-label="Help and app tour" title="Help and app tour" class="tap-spring w-8 h-8 rounded-xl bg-slatecard border border-slateborder text-slate-400 flex items-center justify-center text-sm font-black">?</button>
         <!-- Reminders -->
         <button id="remindersBtn" type="button" aria-label="Reminders" title="Reminders" class="tap-spring relative w-8 h-8 rounded-xl bg-slatecard border border-slateborder text-slate-400 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -396,26 +400,27 @@
 
     // ----- Smart auto-matching icons for to-dos -----
     const SVG_OPEN = '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-    const ICON_FOOD = SVG_OPEN + '<g stroke="#FBBF24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11"/><path d="M16.5 3c-1.4 1.2-2 3-2 5.2 0 1.6.8 2.6 2 2.8v10"/></g></svg>';
-    const ICON_WEIGHTS = SVG_OPEN + '<g stroke="#A78BFA"><path d="M6.5 7v10M3.5 9v6M17.5 7v10M20.5 9v6M6.5 12h11"/></g></svg>';
-    const ICON_RUN = SVG_OPEN + '<g stroke="#34D399"><circle cx="14" cy="4.5" r="1.8"/><path d="M12.5 8.5 9 11l2.5 2.5-1.5 6.5M12.5 8.5l3 2.5 3 .5M11.5 13.5l4 2 1 5M9 11 6 12.5"/></g></svg>';
-    const ICON_FLOWER = SVG_OPEN + '<g stroke="#F472B6"><circle cx="12" cy="7" r="2.2"/><circle cx="8.2" cy="9.8" r="2.2"/><circle cx="15.8" cy="9.8" r="2.2"/><circle cx="9.8" cy="14" r="2.2"/><circle cx="14.2" cy="14" r="2.2"/></g><circle cx="12" cy="10.8" r="1.6" fill="#FDE68A" stroke="#FDE68A"/><path d="M12 16.5V21" stroke="#34D399"/></svg>';
-    const ICON_BUSINESS = SVG_OPEN + '<g stroke="#60A5FA"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/></g></svg>';
-    const ICON_FAMILY = SVG_OPEN + '<g stroke="#FB923C"><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="7" r="2.3"/><path d="M4 19v-4a4 4 0 0 1 8 0v4M12 19v-4a4 4 0 0 1 8 0v4"/></g><circle cx="12" cy="13.5" r="1.5" stroke="#FDE68A"/><path d="M9.8 20v-2.4a2.2 2.2 0 0 1 4.4 0V20" stroke="#FDE68A"/></svg>';
-    const ICON_WATER = '<svg class="w-7 h-7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c3.4 4.2 6.2 7.6 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 10.4 8.6 7 12 2.8Z" fill="#06B6D4" stroke="#22D3EE" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 14.2a3 3 0 0 0 2.2 3" stroke="#CFFAFE" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>';
-    const ICON_DEFAULT = SVG_OPEN + '<g stroke="#22D3EE"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/><path d="m8.8 14.5 2.2 2.2 4.2-4.4"/></g></svg>';
-    const pixelIcon = (who) => `<img src="./avatars/icon-${who}.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />`;
+    const ICON_FOOD = SVG_OPEN + '<g stroke="#38bdf8"><path d="M7 3v6.5a2 2 0 0 0 4 0V3M9 3v6.5"/><path d="M9 9.5V21"/><path d="M16.5 3c-1.6 1.4-2.3 3.3-2.3 5.6 0 1.7.9 2.8 2.3 3V21"/></g></svg>';
+    const ICON_WEIGHTS = SVG_OPEN + '<g stroke="#38bdf8"><path d="M6.5 7v10M3.5 9v6M17.5 7v10M20.5 9v6M6.5 12h11"/></g><path d="M10 12h4" stroke="#7dd3fc" stroke-width="2.4"/></svg>';
+    const ICON_RUN = SVG_OPEN + '<circle cx="15.2" cy="4" r="1.9" fill="#38bdf8" stroke="#38bdf8"/><g stroke="#38bdf8" stroke-width="2"><path d="M13.8 7.2 11 12"/><path d="M13.2 8.2 16.6 9.6 18.4 7.2"/><path d="M13.2 8.2 10 9.8 11 12.6"/><path d="M11 12 14.4 14.2 13.4 17.4 16.4 19.6"/><path d="M11 12 8.4 15 5 15.8"/></g><g stroke="#7dd3fc" stroke-width="1.6"><path d="M2.2 6.8h3.4"/><path d="M1.6 10h2.6"/></g></svg>';
+    const ICON_BUSINESS = SVG_OPEN + '<g stroke="#38bdf8"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/></g><path d="M11 12.5h2" stroke="#7dd3fc" stroke-width="2.6"/></svg>';
+    const ICON_FAMILY = SVG_OPEN + '<g stroke="#38bdf8"><circle cx="5.6" cy="5.6" r="2.3"/><path d="M2.2 20v-6.2a3.4 3.4 0 0 1 6.8 0V20"/><circle cx="18.4" cy="5.6" r="2.3"/><path d="M15 20v-6.2a3.4 3.4 0 0 1 6.8 0V20"/></g><g stroke="#7dd3fc"><circle cx="12" cy="11" r="1.7"/><path d="M9.9 20v-3.9a2.1 2.1 0 0 1 4.2 0V20"/></g></svg>';
+    const ICON_GROCERY = SVG_OPEN + '<g stroke="#38bdf8"><path d="M2.5 9.5h19l-1.8 9.2a1.8 1.8 0 0 1-1.8 1.5H6.1a1.8 1.8 0 0 1-1.8-1.5L2.5 9.5Z"/><path d="M8 9.5 10.5 4M16 9.5 13.5 4"/></g><g stroke="#7dd3fc"><path d="M8.5 12.5v5"/><path d="M12 12.5v5"/><path d="M15.5 12.5v5"/></g></svg>';
+    const ICON_SHOPPING = SVG_OPEN + '<g stroke="#38bdf8"><path d="M5 8h14l-1 12.2a1.2 1.2 0 0 1-1.2 1.1H7.2A1.2 1.2 0 0 1 6 20.2L5 8Z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/></g><path d="M8 13.5h8" stroke="#7dd3fc"/></svg>';
+    const ICON_DEFAULT = SVG_OPEN + '<g stroke="#38bdf8"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/></g><path d="m8.8 14.5 2.2 2.2 4.2-4.4" stroke="#7dd3fc" stroke-width="2"/></svg>';
+    const pixelIcon = (who) => '<img src="./avatars/icon-' + who + '.png?v=' + (who === 'kayla' ? '13' : '10') + '" alt="" class="quest-pixel-icon" draggable="false" />';
     const ICON_RULES = [
-      { cat: 'kayla', words: ['kayla', 'wife', 'fiancee', 'fiancée', 'aan', 'spouse'], icon: () => pixelIcon('kayla') },
+      { cat: 'kayla', words: ['kayla', 'aan', 'wife', 'wifey', 'partner', 'spouse', 'fiance', 'fiancee', 'fiancée', 'girlfriend', 'gf', 'babe', 'honey', 'love', 'soulmate', 'better half', 'significant other',
+        'date night', 'dinner date', 'lunch date', 'coffee date', 'going out', 'go out', 'dinner out', 'eat out', 'out to eat', 'night out', 'movie night', 'romantic', 'anniversary', 'flowers', 'flower', 'bouquet', 'candlelight', 'restaurant', 'date'], icon: () => pixelIcon('kayla') },
       { cat: 'mia', words: ['mia', 'baby', 'daughter', 'toddler', 'pedia'], icon: () => pixelIcon('mia') },
       { cat: 'coby', words: ['coby', 'dog', 'puppy', 'pup', 'vet', 'groom'], icon: () => pixelIcon('coby') },
-      { cat: 'food', words: ['food', 'eat', 'meal', 'lunch', 'dinner', 'breakfast', 'cook', 'snack', 'grocer', 'coffee', 'diet', 'protein', 'restaurant'], icon: () => ICON_FOOD },
+      { cat: 'grocery', words: ['grocery', 'groceries', 'supermarket', 'market', 'palengke', 's&r', 'landers', 'milk', 'eggs', 'veggies', 'produce', 'pantry', 'restock'], icon: () => ICON_GROCERY },
+      { cat: 'shopping', words: ['shopping', 'shop', 'buying', 'buy', 'ordering', 'order', 'purchase', 'mall', 'lazada', 'shopee', 'amazon', 'cart', 'gift', 'shoes', 'clothes', 'gear', 'checkout', 'store', 'delivery', 'parcel'], icon: () => ICON_SHOPPING },
+      { cat: 'food', words: ['food', 'eat', 'meal', 'lunch', 'dinner', 'breakfast', 'cook', 'snack', 'coffee', 'diet', 'protein', 'prep', 'water', 'hydrate', 'drink'], icon: () => ICON_FOOD },
       { cat: 'weights', words: ['weight', 'gym', 'lift', 'bench', 'squat', 'deadlift', 'dumbbell', 'pushup', 'push-up', 'push up', 'pullup', 'pull-up', 'pull up', 'workout', 'bicep', 'chest', 'back', 'leg', 'shoulder', 'abs', 'core'], icon: () => ICON_WEIGHTS },
       { cat: 'run', words: ['running', 'run', 'jogging', 'jog', 'cardio', 'sprint', 'treadmill', 'marathon', 'km', 'walk'], icon: () => ICON_RUN },
-      { cat: 'date', words: ['date', 'anniversary', 'romantic', 'flower', 'bouquet', 'movie night'], icon: () => ICON_FLOWER },
       { cat: 'business', words: ['business', 'work', 'meeting', 'client', 'ads', 'campaign', 'email', 'call', 'report', 'office', 'invoice', 'deck', 'project', 'pitch'], icon: () => ICON_BUSINESS },
       { cat: 'family', words: ['family', 'parents', 'mom', 'dad', 'sister', 'brother', 'relatives', 'reunion', 'home', 'house'], icon: () => ICON_FAMILY },
-      { cat: 'water', words: ['water', 'hydrate', 'drink'], icon: () => ICON_WATER },
     ];
     function getTodoCategory(text) {
       const t = String(text || '').toLowerCase();
@@ -913,7 +918,7 @@
 
       return `
         <!-- Status card -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 hud-grid relative overflow-hidden">
+        <section id="tourHero" class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 hud-grid relative overflow-hidden">
           <div class="flex items-center gap-3.5">
             <div id="avatarBox" class="avatar-frame relative shrink-0 flex items-center justify-center overflow-hidden">
               <img id="avatarImg" src="${sprite}" alt="Alen" class="pixel-canvas" draggable="false" />
@@ -946,7 +951,7 @@
         ${nextUpHtml()}
 
         <!-- Fitness: plan, then check off when done -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3.5">
+        <section id="tourFitness" class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Fitness</h2>
             <span class="text-[11px] font-mono text-slate-400">${fitnessTotal ? `${fitnessDone}/${fitnessTotal} done` : 'Nothing planned'}</span>
@@ -1011,7 +1016,7 @@
         </section>
 
         <!-- Today's To-Do List -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-2.5">
+        <section id="tourTodos" class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Today's To-Do List</h2>
             <span class="text-[11px] font-mono text-slate-400">${todoDone}/${todoTotal} done</span>
@@ -1555,14 +1560,14 @@
     function renderReminderRow(section, r) {
       const badge = dueBadge(r);
       return `
-        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${r.done ? 'bg-temerald/10 border-temerald/40' : 'bg-slatecard border-slateborder'}">
+        <div class="relative flex items-center gap-2.5 pl-3 pr-7 pt-3 pb-2 rounded-xl border ${r.done ? 'bg-temerald/10 border-temerald/40' : 'bg-slatecard border-slateborder'}">
           <button data-rem-toggle="${section}:${escapeHtml(r.id)}" type="button" aria-label="${r.done ? 'Mark not done' : 'Mark done'}" class="rem-toggle tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${r.done ? 'bg-temerald text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>
           ${section === 'custom' ? customIconHtml(r.text, 'w-[38px] h-[38px]') : ''}
           <div class="flex-1 min-w-0">
             <p class="text-xs font-bold break-words ${r.done ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(r.text)}</p>
             <span class="inline-block mt-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${badge.cls}">${badge.text}</span>
           </div>
-          <button data-rem-delete="${section}:${escapeHtml(r.id)}" type="button" aria-label="Delete reminder" class="rem-delete tap-spring w-6 h-6 shrink-0 rounded-full text-slate-400 flex items-center justify-center text-sm font-bold">×</button>
+          <button data-rem-delete="${section}:${escapeHtml(r.id)}" type="button" aria-label="Delete reminder" title="Delete reminder" class="rem-delete tap-spring absolute top-0.5 right-0.5 w-6 h-6 rounded-full text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold leading-none">×</button>
         </div>
       `;
     }
@@ -1585,7 +1590,6 @@
                 ${sec.icon ? '<img src="' + sec.icon + '" alt="" class="mini-pixel-icon shrink-0" draggable="false" />' : customIconHtml('custom reminder', 'w-9 h-9')}
                 <h2 class="text-sm font-extrabold text-white truncate">${sec.title}</h2>
               </div>
-              <span class="text-[11px] font-mono text-slate-400 shrink-0">${done.length} done</span>
             </div>
             <div class="space-y-2">
               <input data-rem-text="${sec.id}" type="text" maxlength="80" placeholder="${sec.placeholder}" class="w-full px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
@@ -1599,7 +1603,7 @@
               <div class="space-y-1.5">
                 ${open.map(r => renderReminderRow(sec.id, r)).join('')}
                 ${done.length ? `
-                  <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 pt-1.5">Completed (${done.length})</p>
+                  <div class="pt-2 pb-0.5"><span class="inline-block px-3 py-1 rounded-full bg-[#16a34a] text-white text-[11px] font-black tracking-wide shadow">Done</span></div>
                   ${done.map(r => renderReminderRow(sec.id, r)).join('')}
                 ` : ''}
               </div>
@@ -2038,16 +2042,99 @@
       saveState();
       applyAppName();
       closeNameAppModal();
+      maybeStartTour();
     }
     function initAppName() {
       applyAppName();
       document.getElementById('appNameBtn').addEventListener('click', openNameAppModal);
-      document.getElementById('closeNameAppModal').addEventListener('click', () => { state.appNameSet = true; saveState(); closeNameAppModal(); });
+      document.getElementById('closeNameAppModal').addEventListener('click', () => { state.appNameSet = true; saveState(); closeNameAppModal(); maybeStartTour(); });
       document.getElementById('keepDefaultNameBtn').addEventListener('click', () => finishNaming(DEFAULT_APP_NAME));
       document.getElementById('saveAppNameBtn').addEventListener('click', () => finishNaming(document.getElementById('appNameInput').value));
       document.getElementById('appNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finishNaming(e.target.value); } });
-      document.getElementById('nameAppModal').addEventListener('click', (e) => { if (e.target.id === 'nameAppModal') { state.appNameSet = true; saveState(); closeNameAppModal(); } });
+      document.getElementById('nameAppModal').addEventListener('click', (e) => { if (e.target.id === 'nameAppModal') { state.appNameSet = true; saveState(); closeNameAppModal(); maybeStartTour(); } });
       if (!state.appNameSet && !isBirthdayPreview()) openNameAppModal();
+    }
+
+
+    // =========================================================================
+    // v14: Tutorial Ghost guided walkthrough
+    // =========================================================================
+    const TOUR_KEY = 'alen_tutorial_done_v14';
+    const TOUR_STEPS = [
+      { tab: 'today', target: '#tourHero', title: 'Your Avatar & Rank', text: 'Your buddy cheers you on as you knock out the day. Complete items to earn XP and level up from Noob to Legend.' },
+      { tab: 'today', target: '#routineBar', title: "Copy Yesterday or Save Default", text: "Tap Copy Yesterday's Routine to bring over yesterday's plan unchecked, or Save as Default to reuse your favorite schedule." },
+      { tab: 'today', target: '#tourFitness', title: 'Plan, Then Check Off', text: 'Pick your jog and workouts for today. They start unchecked and only fill your progress once you tap them done.' },
+      { tab: 'today', target: '#tourTodos', title: "Today's To-Do List", text: 'Add anything with a time, even multiple slots a day. Icons auto-match Kayla, Mia, Coby, running, shopping, groceries, and more.' },
+      { tab: 'reminders', target: '#mainContent section', title: 'Reminders & 30-Min Alerts', text: 'Add dated reminders for Kayla, Mia, Coby, or anything custom. Timed items trigger a Next Up banner and 30-minute heads-up alert.' },
+    ];
+    let tourIndex = -1;
+    function tourDone() { try { return localStorage.getItem(TOUR_KEY) === '1'; } catch (e) { return false; } }
+    function positionTour() {
+      if (tourIndex < 0) return;
+      const step = TOUR_STEPS[tourIndex];
+      const overlay = document.getElementById('tourOverlay');
+      const spot = document.getElementById('tourSpot');
+      const card = document.getElementById('tourCard');
+      const el = document.querySelector(step.target);
+      const vw = window.innerWidth, vh = window.innerHeight;
+      if (!el) { spot.style.display = 'none'; card.style.top = Math.max(16, vh / 2 - 80) + 'px'; return; }
+      spot.style.display = 'block';
+      const r = el.getBoundingClientRect();
+      const pad = 6;
+      const top = Math.max(4, r.top - pad);
+      const bottom = Math.min(vh - 4, r.bottom + pad);
+      spot.style.left = Math.max(4, r.left - pad) + 'px';
+      spot.style.top = top + 'px';
+      spot.style.width = Math.min(vw - 8, r.width + pad * 2) + 'px';
+      spot.style.height = Math.max(0, bottom - top) + 'px';
+      const cardH = card.offsetHeight || 170;
+      let cardTop;
+      if (vh - bottom >= cardH + 20) cardTop = bottom + 12;
+      else if (top >= cardH + 20) cardTop = top - cardH - 12;
+      else cardTop = Math.max(12, vh - cardH - 16);
+      card.style.top = cardTop + 'px';
+    }
+    function showTourStep(i) {
+      tourIndex = i;
+      const step = TOUR_STEPS[i];
+      if (activeTab !== step.tab) { activeTab = step.tab; render(); }
+      const overlay = document.getElementById('tourOverlay');
+      overlay.classList.remove('hidden');
+      document.getElementById('tourTitle').textContent = step.title;
+      document.getElementById('tourText').textContent = step.text;
+      document.getElementById('tourStep').textContent = (i + 1) + ' of ' + TOUR_STEPS.length;
+      document.getElementById('tourBack').classList.toggle('invisible', i === 0);
+      document.getElementById('tourNext').textContent = i === TOUR_STEPS.length - 1 ? 'Got it!' : 'Next';
+      const el = document.querySelector(step.target);
+      if (el) { try { el.scrollIntoView({ block: 'center', behavior: 'instant' }); } catch (e) { el.scrollIntoView(); } }
+      requestAnimationFrame(() => { positionTour(); setTimeout(positionTour, 60); });
+    }
+    function startTour() { showTourStep(0); }
+    function endTour() {
+      tourIndex = -1;
+      document.getElementById('tourOverlay').classList.add('hidden');
+      try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+      if (activeTab !== 'today') { activeTab = 'today'; render(); }
+      const mc = document.getElementById('mainContent');
+      if (mc) mc.scrollTop = 0;
+    }
+    function maybeStartTour() {
+      if (tourDone() || tourIndex >= 0) return;
+      if (!state.appNameSet) return;
+      if (typeof isBirthdayPreview === 'function' && isBirthdayPreview()) return;
+      const nm = document.getElementById('nameAppModal');
+      if (nm && !nm.classList.contains('hidden')) return;
+      setTimeout(startTour, 350);
+    }
+    function initTour() {
+      document.getElementById('helpTourBtn').addEventListener('click', startTour);
+      document.getElementById('tourNext').addEventListener('click', () => { if (tourIndex >= TOUR_STEPS.length - 1) endTour(); else showTourStep(tourIndex + 1); });
+      document.getElementById('tourBack').addEventListener('click', () => { if (tourIndex > 0) showTourStep(tourIndex - 1); });
+      document.getElementById('tourSkip').addEventListener('click', endTour);
+      window.addEventListener('resize', positionTour);
+      const mc = document.getElementById('mainContent');
+      if (mc) mc.addEventListener('scroll', positionTour, { passive: true });
+      maybeStartTour();
     }
 
     function bootAlenApp() {
@@ -2056,11 +2143,45 @@
       initBirthday();
       initAppName();
       render();
+      initTour();
       checkDueReminders();
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
     if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootAlenApp);
     else bootAlenApp();
   </script>
+
+  <!-- v14 Tutorial Ghost -->
+  <div id="tourOverlay" class="hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div id="tourBackdrop" class="absolute inset-0" style="background: rgba(3,7,14,0.62);"></div>
+    <div id="tourSpot" class="absolute rounded-3xl pointer-events-none" style="box-shadow: 0 0 0 9999px rgba(3,7,14,0.62), 0 0 0 3px #22d3ee, 0 0 22px 6px rgba(34,211,238,0.55); transition: all .25s ease;"></div>
+    <div id="tourCard" class="absolute left-3 right-3 mx-auto max-w-[366px] rounded-2xl bg-slatehud border border-tcyan/50 p-3.5 shadow-2xl" style="transition: top .25s ease;">
+      <div class="flex items-start gap-2.5">
+        <div class="tour-ghost shrink-0" aria-hidden="true">
+          <svg width="38" height="42" viewBox="0 0 38 42">
+            <path d="M19 2C10.7 2 5 8.4 5 16.5V38l4.7-3.4 4.6 3.4 4.7-3.4 4.7 3.4 4.6-3.4L33 38V16.5C33 8.4 27.3 2 19 2Z" fill="#e0f2fe" stroke="#22d3ee" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="14" cy="17" r="2.1" fill="#0b1220"/>
+            <circle cx="24" cy="17" r="2.1" fill="#0b1220"/>
+            <path d="M15.5 23q3.5 3 7 0" fill="none" stroke="#0b1220" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="10.5" cy="21.5" r="1.6" fill="#7dd3fc" opacity=".8"/>
+            <circle cx="27.5" cy="21.5" r="1.6" fill="#7dd3fc" opacity=".8"/>
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <p id="tourTitle" class="text-sm font-extrabold text-white"></p>
+            <span id="tourStep" class="shrink-0 px-2 py-0.5 rounded-full bg-tcyan/15 border border-tcyan/40 text-[10px] font-mono font-bold text-cyan-200"></span>
+          </div>
+          <p id="tourText" class="text-xs text-slate-300 leading-snug mt-1"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 mt-3">
+        <button id="tourSkip" type="button" class="tap-spring px-2.5 py-1.5 text-[11px] font-bold text-slate-400">Skip</button>
+        <div class="flex-1"></div>
+        <button id="tourBack" type="button" class="tap-spring px-3 py-1.5 rounded-xl bg-slatecard border border-slateborder text-[11px] font-bold text-slate-200">Back</button>
+        <button id="tourNext" type="button" class="tap-spring px-3.5 py-1.5 rounded-xl bg-tcyan text-obsidian text-[11px] font-extrabold">Next</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
