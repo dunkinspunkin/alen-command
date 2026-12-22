@@ -1,5 +1,5 @@
 // Service worker for "Alen's Daily Routine": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-182500';
+const SW_VERSION = 'v20261222-190000';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -12,7 +12,7 @@ const SHELL_ASSETS = [
   './avatars/birthday-flork.png',
   './avatars/icon-coby.png?v=10',
   './avatars/icon-mia.png?v=10',
-  './avatars/icon-kayla.png?v=10',
+  './avatars/icon-kayla.png?v=13',
 ];
 
 self.addEventListener('install', (event) => {

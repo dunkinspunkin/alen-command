@@ -379,10 +379,12 @@
       { id: 'starter-hydrate', text: 'Hydrate' },
     ];
     const REMINDER_SECTIONS = [
-      { id: 'kayla', title: 'Kayla • Date Plans', icon: './avatars/icon-kayla.png?v=10', placeholder: 'e.g. Dinner date at BGC...', empty: 'No date plans yet. Add one and set a date and time to get reminded.' },
+      { id: 'kayla', title: 'Kayla • Date Plans', icon: './avatars/icon-kayla.png?v=13', placeholder: 'e.g. Dinner date at BGC...', empty: 'No date plans yet. Add one and set a date and time to get reminded.' },
       { id: 'mia', title: 'Mia • Baby Reminders', icon: './avatars/icon-mia.png?v=10', placeholder: 'e.g. Pedia visit, diapers...', empty: 'No baby reminders yet. Add one and set a date and time to get reminded.' },
       { id: 'coby', title: 'Coby • Dog Reminders', icon: './avatars/icon-coby.png?v=10', placeholder: 'e.g. Vet checkup, grooming...', empty: 'No dog reminders yet. Add one and set a date and time to get reminded.' },
+      { id: 'custom', title: 'Custom Reminders', icon: null, placeholder: 'e.g. Buy groceries, team meeting...', empty: 'No custom reminders yet. Add one and set a date and time to get reminded.' },
     ];
+    const REMINDER_KEYS = ['kayla', 'mia', 'coby', 'custom'];
     const RANKS = [
       { level: 1, name: 'Noob', min: 0 },
       { level: 2, name: 'Rookie', min: 200 },
@@ -447,7 +449,7 @@
     function escapeHtml(v) {
       return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-    function uid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
+    function uid(prefix) { return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
     function cleanTime(t) { return (typeof t === 'string' && /^\d{2}:\d{2}$/.test(t)) ? t : ''; }
 
     function emptyDay() {
@@ -464,11 +466,12 @@
     function defaultState() {
       return {
         days: {},
-        reminders: { kayla: [], mia: [], coby: [] },
+        reminders: { kayla: [], mia: [], coby: [], custom: [] },
         reminderXp: {},        // reminderId -> dateKey when +15 XP was earned
         dailyTodos: [],        // [{ id, text, time }] repeating daily to-dos
         appName: DEFAULT_APP_NAME,
         appNameSet: false,
+        savedRoutine: null,    // { jogKm, jogTime, workouts: [{name, time}], todos: [{text, time, daily}] }
       };
     }
     function cleanKm(v) {
@@ -485,6 +488,8 @@
       base.jogKm = cleanKm(d.jogKm);
       base.jogTime = cleanTime(d.jogTime);
       base.jogNotified = !!d.jogNotified;
+      base.jogNotified30 = !!d.jogNotified30;
+      base.jogSchema = 13;
       const legacy = fromOld > 0 || typeof d.jogDone !== 'boolean';
       base.jogDone = !!base.jogKm && (legacy ? true : d.jogDone);
 
@@ -494,14 +499,14 @@
         if (typeof w === 'string') {
           if (WORKOUT_OPTIONS.includes(w) && !list.some(x => x.name === w)) list.push({ id: uid('wk'), name: w, done: true, time: '', notified: false });
         } else if (w && typeof w.name === 'string' && w.name.trim()) {
-          list.push({ id: String(w.id || uid('wk')), name: w.name.trim().slice(0, 40), done: !!w.done, time: cleanTime(w.time), notified: !!w.notified });
+          list.push({ id: String(w.id || uid('wk')), name: w.name.trim().slice(0, 40), done: !!w.done, time: cleanTime(w.time), notified: !!w.notified, notified30: !!w.notified30 });
         }
       });
       if (fromOld === 1 && typeof d.gymSplit === 'string' && OLD_SPLIT_MAP[d.gymSplit] && !list.some(x => x.name === OLD_SPLIT_MAP[d.gymSplit])) {
         list.push({ id: uid('wk'), name: OLD_SPLIT_MAP[d.gymSplit], done: true, time: '', notified: false });
       }
       (Array.isArray(d.customWorkouts) ? d.customWorkouts : []).forEach(w => {
-        if (w && typeof w.name === 'string' && w.name.trim()) list.push({ id: String(w.id || uid('cw')), name: w.name.trim().slice(0, 40), done: !!w.done, time: cleanTime(w.time), notified: !!w.notified });
+        if (w && typeof w.name === 'string' && w.name.trim()) list.push({ id: String(w.id || uid('cw')), name: w.name.trim().slice(0, 40), done: !!w.done, time: cleanTime(w.time), notified: !!w.notified, notified30: !!w.notified30 });
       });
       base.workouts = list.slice(0, 40);
 
@@ -509,7 +514,7 @@
         base.todos = d.todos
           .filter(t => t && typeof t.text === 'string' && t.text.trim())
           .slice(0, 60)
-          .map(t => ({ id: String(t.id || uid('td')), text: t.text.trim().slice(0, 60), done: !!t.done, time: cleanTime(t.time), daily: !!t.daily, notified: !!t.notified, templateId: t.templateId ? String(t.templateId) : null }));
+          .map(t => ({ id: String(t.id || uid('td')), text: t.text.trim().slice(0, 60), done: !!t.done, time: cleanTime(t.time), daily: !!t.daily, notified: !!t.notified, notified30: !!t.notified30, templateId: t.templateId ? String(t.templateId) : null }));
         base.todosInit = d.todosInit !== false;
       } else if (fromOld > 0 || d.habits || d.quests) {
         const h = fromOld === 1 ? (d.quests || {}) : (d.habits || {});
@@ -528,6 +533,7 @@
         done: !!r.done,
         doneAt: typeof r.doneAt === 'string' ? r.doneAt : null,
         notified: !!r.notified,
+        notified30: !!r.notified30,
         createdAt: typeof r.createdAt === 'string' ? r.createdAt : null,
       };
     }
@@ -543,7 +549,7 @@
           if (p.days && typeof p.days === 'object') {
             Object.keys(p.days).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) st.days[k] = normalizeDay(p.days[k], 0, k < todayKey); });
           }
-          ['kayla', 'mia', 'coby'].forEach(s => {
+          REMINDER_KEYS.forEach(s => {
             const arr = p.reminders && Array.isArray(p.reminders[s]) ? p.reminders[s] : [];
             st.reminders[s] = arr.map(normalizeReminder).filter(Boolean);
           });
@@ -556,6 +562,7 @@
             st.dailyTodos = STARTER_TODOS.map(s => ({ id: s.id, text: s.text, time: '' }));
           }
           st.appNameSet = !!p.appNameSet;
+          if (p.savedRoutine && typeof p.savedRoutine === 'object') st.savedRoutine = normalizeRoutine(p.savedRoutine);
           st.appName = (typeof p.appName === 'string' && p.appName.trim()) ? p.appName.trim().slice(0, 30) : DEFAULT_APP_NAME;
         }
       } catch (e) {}
@@ -578,7 +585,30 @@
       return st;
     }
 
+    function normalizeRoutine(r) {
+      if (!r || typeof r !== 'object') return null;
+      return {
+        jogKm: cleanKm(r.jogKm),
+        jogTime: cleanTime(r.jogTime),
+        workouts: (Array.isArray(r.workouts) ? r.workouts : []).filter(w => w && typeof w.name === 'string' && w.name.trim()).map(w => ({ name: w.name.trim().slice(0, 40), time: cleanTime(w.time) })),
+        todos: (Array.isArray(r.todos) ? r.todos : []).filter(t => t && typeof t.text === 'string' && t.text.trim()).map(t => ({ text: t.text.trim().slice(0, 60), time: cleanTime(t.time), daily: !!t.daily, templateId: t.templateId ? String(t.templateId) : null })),
+      };
+    }
+
     let state = loadState();
+    (function uncheckTodayOnceForV13() {
+      try {
+        if (localStorage.getItem('alen_daily_v13_unchecked') === '1') return;
+        const d = state.days[getDateKey(0)];
+        if (d) {
+          d.jogDone = false;
+          (d.workouts || []).forEach(w => { w.done = false; });
+          (d.todos || []).forEach(t => { t.done = false; });
+        }
+        localStorage.setItem('alen_daily_v13_unchecked', '1');
+        saveState();
+      } catch (e) {}
+    })();
     let activeTab = 'today';
     let summaryRange = 'week';
     let toastTimer = null;
@@ -607,7 +637,7 @@
 
     function remindersDueOn(key) {
       const out = [];
-      REMINDER_SECTIONS.forEach(sec => (state.reminders[sec.id] || []).forEach(r => { if (r.date === key) out.push({ sec, r }); }));
+      REMINDER_SECTIONS.forEach(sec => (state.reminders[sec.id] || []).forEach(r => { if (r.date === key || (!r.date && r.time && key === getDateKey(0))) out.push({ sec, r }); }));
       return out;
     }
 
@@ -765,6 +795,94 @@
       return `<button ${attr} type="button" aria-label="${done ? 'Mark not done' : 'Mark done'}" class="tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${done ? 'bg-tcyanbright text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>`;
     }
 
+
+    // =========================================================================
+    // v13: routine copy, saved default, Next Up, 30-minute heads-up
+    // =========================================================================
+    function dayHasPlan(d) {
+      return !!d && (!!d.jogKm || (d.workouts || []).length > 0 || (d.todos || []).some(t => !t.daily));
+    }
+    function findPreviousRoutineDay() {
+      const todayKey = getDateKey(0);
+      const y = getDateKey(-1);
+      if (dayHasPlan(state.days[y])) return y;
+      const keys = Object.keys(state.days).filter(k => k < todayKey && dayHasPlan(state.days[k])).sort();
+      return keys.length ? keys[keys.length - 1] : null;
+    }
+    function dayLabel(k) {
+      const [y, m, d] = k.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+    function applyRoutine(routine) {
+      const today = getTodayData();
+      if (routine.jogKm) { today.jogKm = routine.jogKm; today.jogDone = false; today.jogTime = routine.jogTime || ''; today.jogNotified = false; today.jogNotified30 = false; }
+      (routine.workouts || []).forEach(w => {
+        const ex = today.workouts.find(x => x.name.toLowerCase() === w.name.toLowerCase());
+        if (ex) { ex.done = false; if (!ex.time && w.time) ex.time = w.time; return; }
+        today.workouts.push({ id: uid('wk'), name: w.name, done: false, time: w.time || '', notified: false, notified30: false });
+      });
+      (routine.todos || []).forEach(t => {
+        const sameName = today.todos.filter(x => x.text.toLowerCase() === t.text.toLowerCase());
+        const same = sameName.find(x => (x.time || '') === (t.time || '')) || sameName.find(x => !x.time && t.time);
+        if (same) { if (!same.daily) same.done = false; if (!same.time && t.time) same.time = t.time; return; }
+        today.todos.push({ id: uid('td'), text: t.text, done: false, time: t.time || '', daily: false, notified: false, notified30: false, templateId: null });
+      });
+    }
+    function snapshotTodayRoutine() {
+      const t = getTodayData();
+      return { jogKm: t.jogKm || null, jogTime: t.jogKm ? (t.jogTime || '') : '', workouts: t.workouts.map(w => ({ name: w.name, time: w.time || '' })), todos: t.todos.map(x => ({ text: x.text, time: x.time || '', daily: !!x.daily, templateId: x.templateId })) };
+    }
+
+    // Every timed item scheduled for today (jog, workouts, to-dos, reminders dated today).
+    function todayTimedItems() {
+      const out = [];
+      const key = getDateKey(0);
+      const d = state.days[key];
+      if (d) {
+        if (d.jogKm && d.jogTime) out.push({ kind: 'jog', ref: d, label: d.jogKm + 'K Jog', time: d.jogTime, done: !!d.jogDone, id: 'jog' });
+        (d.workouts || []).forEach(w => { if (w.time) out.push({ kind: 'workout', ref: w, label: w.name, time: w.time, done: !!w.done, id: w.id }); });
+        (d.todos || []).forEach(t => { if (t.time) out.push({ kind: 'todo', ref: t, label: t.text, time: t.time, done: !!t.done, id: t.id }); });
+      }
+      remindersDueOn(key).forEach(({ sec, r }) => { if (r.time) out.push({ kind: 'reminder', ref: r, label: r.text, time: r.time, done: !!r.done, id: r.id, sec }); });
+      out.forEach(x => {
+        const [hh, mm] = x.time.split(':').map(Number);
+        const at = new Date(); at.setHours(hh, mm, 0, 0);
+        x.at = at;
+      });
+      return out.sort((a, b) => a.at - b.at);
+    }
+    function minutesUntil(at, now) { return Math.ceil((at - now) / 60000); }
+    function countdownText(mins) {
+      if (mins <= 0) return 'Starting now';
+      if (mins < 60) return 'in ' + mins + ' min';
+      const h = Math.floor(mins / 60), m = mins % 60;
+      return 'in ' + h + 'h' + (m ? ' ' + m + 'm' : '');
+    }
+    function nextUpItem(now) {
+      now = now || new Date();
+      return todayTimedItems().find(x => !x.done && x.at > now) || null;
+    }
+    function nextUpHtml() {
+      const now = new Date();
+      const x = nextUpItem(now);
+      if (!x) return '';
+      const mins = minutesUntil(x.at, now);
+      const when = mins <= 30 ? 'Starts in ' + mins + ' min (' + formatTime(x.time) + ')' : countdownText(mins) + ' \u00b7 ' + formatTime(x.time);
+      return '<div id="nextUpBanner" class="rounded-2xl bg-slatehud border ' + (mins <= 30 ? 'border-tamber/60' : 'border-tcyan/40') + ' px-3 py-2 flex items-center gap-2.5">'
+        + '<span class="w-7 h-7 shrink-0 rounded-full bg-obsidian border border-slateborder flex items-center justify-center text-sm" aria-hidden="true">\ud83d\udd14</span>'
+        + '<div class="flex-1 min-w-0"><p class="text-[9px] font-mono font-bold uppercase tracking-wider text-tcyanbright">Next Up</p>'
+        + '<p class="text-xs font-extrabold text-white truncate">' + escapeHtml(x.label) + '</p></div>'
+        + '<span id="nextUpWhen" class="shrink-0 text-[10px] font-mono font-bold ' + (mins <= 30 ? 'text-amber-300' : 'text-cyan-200') + '">' + when + '</span></div>';
+    }
+    function routineBarHtml() {
+      const hasDefault = !!state.savedRoutine;
+      return '<div id="routineBar" class="flex items-center gap-1.5">'
+        + '<button id="copyYesterdayBtn" type="button" class="tap-spring flex-[1.6] min-w-0 px-2 py-2 rounded-xl bg-tcyan/15 border border-tcyan/50 text-[10.5px] font-extrabold text-cyan-100 truncate">\u29c9 Copy Yesterday\'s Routine</button>'
+        + '<button id="saveDefaultBtn" type="button" class="tap-spring flex-1 min-w-0 px-1.5 py-2 rounded-xl bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 truncate">Save as Default</button>'
+        + (hasDefault ? '<button id="loadDefaultBtn" type="button" class="tap-spring flex-1 min-w-0 px-1.5 py-2 rounded-xl bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 truncate">Load Default</button>' : '')
+        + '</div>';
+    }
+
     function renderToday() {
       const today = getTodayData();
       const { done, total, pct } = getDayCompletion(today);
@@ -812,6 +930,7 @@
           <div class="mt-3.5 pt-2.5 border-t border-slateborder/60">
             <div class="flex items-center justify-between mb-1.5">
               <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Today's Progress</span>
+              ${done > 0 ? '<button id="resetTodayBtn" type="button" class="tap-spring ml-auto mr-2 text-[10px] font-mono font-bold text-slate-500 underline decoration-dotted">Reset Today</button>' : ''}
               <span class="text-xs font-mono font-extrabold text-tcyanbright">${pct}%</span>
             </div>
             <div class="relative h-3 bg-slatecard rounded-full overflow-hidden border border-slateborder">
@@ -822,6 +941,9 @@
             </div>
           </div>
         </section>
+
+        ${routineBarHtml()}
+        ${nextUpHtml()}
 
         <!-- Fitness: plan, then check off when done -->
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3.5">
@@ -929,7 +1051,7 @@
               <div class="space-y-1.5">
                 ${dueToday.map(({ sec, r }) => `
                   <div class="flex items-center gap-2 px-2.5 py-2 rounded-xl border ${r.done ? 'bg-temerald/10 border-temerald/40' : 'bg-slatecard border-slateborder'}">
-                    <img src="${sec.icon}" alt="" class="mini-pixel-icon shrink-0" draggable="false" />
+                    ${reminderIconHtml(sec, r, 'w-8 h-8')}
                     <div class="flex-1 min-w-0">
                       <p class="text-xs font-bold truncate ${r.done ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(r.text)}</p>
                       <p class="text-[10px] text-slate-500">${sec.title}${r.time ? ` · ${formatTime(r.time)}` : ''}</p>
@@ -945,12 +1067,56 @@
     }
 
     function bindTodayEvents() {
+      // v13 routine actions
+      const copyBtn = document.getElementById('copyYesterdayBtn');
+      if (copyBtn) copyBtn.addEventListener('click', () => {
+        const k = findPreviousRoutineDay();
+        if (!k) { showToast('No previous day routine saved yet.'); return; }
+        const src = state.days[k];
+        applyRoutine({ jogKm: src.jogKm, jogTime: src.jogTime, workouts: src.workouts.map(w => ({ name: w.name, time: w.time })), todos: src.todos.map(t => ({ text: t.text, time: t.time })) });
+        saveState();
+        showToast('Copied routine from ' + dayLabel(k) + ' (all unchecked)');
+        render();
+        checkDueReminders();
+      });
+      const saveDef = document.getElementById('saveDefaultBtn');
+      if (saveDef) saveDef.addEventListener('click', () => {
+        const snap = snapshotTodayRoutine();
+        if (!snap.jogKm && !snap.workouts.length && !snap.todos.length) { showToast('Plan something for today first, then save it as default.'); return; }
+        state.savedRoutine = normalizeRoutine(snap);
+        saveState();
+        showToast("Saved today's plan as your default routine");
+        render();
+      });
+      const loadDef = document.getElementById('loadDefaultBtn');
+      if (loadDef) loadDef.addEventListener('click', () => {
+        if (!state.savedRoutine) { showToast('No default routine saved yet.'); return; }
+        applyRoutine(state.savedRoutine);
+        saveState();
+        showToast('Loaded your default routine (all unchecked)');
+        render();
+        checkDueReminders();
+      });
+      const resetBtn = document.getElementById('resetTodayBtn');
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        const t = getTodayData();
+        t.jogDone = false;
+        t.workouts.forEach(w => { w.done = false; });
+        t.todos.forEach(x => { x.done = false; });
+        remindersDueOn(getDateKey(0)).forEach(({ r }) => { if (r.done) { r.done = false; delete state.reminderXp[r.id]; } });
+        saveState();
+        showToast('Today reset: everything is unchecked');
+        render();
+      });
+
       // Jog planning
       const planJog = (km) => {
         const today = getTodayData();
         if (today.jogKm === km) return;
         today.jogKm = km;
+        today.jogDone = false;
         today.jogNotified = false;
+        today.jogNotified30 = false;
         saveState();
         showToast(`Planned: ${km}K jog. Check it off when done!`);
         render();
@@ -1105,11 +1271,11 @@
             const due = new Date(); due.setHours(hh, mm, 0, 0);
             passed = due <= new Date();
           }
-          if (kind === 'jog') { today.jogTime = val; today.jogNotified = passed; }
-          if (kind === 'workout') { const w = today.workouts.find(x => x.id === inp.dataset.timeId); if (w) { w.time = val; w.notified = passed; } }
+          if (kind === 'jog') { today.jogTime = val; today.jogNotified = passed; today.jogNotified30 = passed; }
+          if (kind === 'workout') { const w = today.workouts.find(x => x.id === inp.dataset.timeId); if (w) { w.time = val; w.notified = passed; w.notified30 = passed; } }
           if (kind === 'todo') {
             const t = today.todos.find(x => x.id === inp.dataset.timeId);
-            if (t) { t.time = val; t.notified = passed; if (t.templateId) { const tpl = state.dailyTodos.find(x => x.id === t.templateId); if (tpl) tpl.time = val; } }
+            if (t) { t.time = val; t.notified = passed; t.notified30 = passed; if (t.templateId) { const tpl = state.dailyTodos.find(x => x.id === t.templateId); if (tpl) tpl.time = val; } }
           }
           saveState();
           showToast(val ? `Reminder set for ${formatTime(val)}` : 'Reminder time cleared');
@@ -1379,11 +1545,19 @@
       return { text, cls: 'bg-tcyan/10 border-tcyan/40 text-cyan-200' };
     }
 
+    function customIconHtml(text, cls) {
+      return '<span class="' + (cls || 'w-8 h-8') + ' shrink-0 flex items-center justify-center overflow-hidden" data-custom-icon="' + getTodoCategory(text) + '">' + getTodoIcon(text) + '</span>';
+    }
+    function reminderIconHtml(sec, r, cls) {
+      if (!sec.icon) return customIconHtml(r.text, cls);
+      return '<img src="' + sec.icon + '" alt="" class="mini-pixel-icon shrink-0" draggable="false" />';
+    }
     function renderReminderRow(section, r) {
       const badge = dueBadge(r);
       return `
         <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${r.done ? 'bg-temerald/10 border-temerald/40' : 'bg-slatecard border-slateborder'}">
           <button data-rem-toggle="${section}:${escapeHtml(r.id)}" type="button" aria-label="${r.done ? 'Mark not done' : 'Mark done'}" class="rem-toggle tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${r.done ? 'bg-temerald text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>
+          ${section === 'custom' ? customIconHtml(r.text, 'w-[38px] h-[38px]') : ''}
           <div class="flex-1 min-w-0">
             <p class="text-xs font-bold break-words ${r.done ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(r.text)}</p>
             <span class="inline-block mt-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${badge.cls}">${badge.text}</span>
@@ -1408,7 +1582,7 @@
           <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <img src="${sec.icon}" alt="" class="mini-pixel-icon shrink-0" draggable="false" />
+                ${sec.icon ? '<img src="' + sec.icon + '" alt="" class="mini-pixel-icon shrink-0" draggable="false" />' : customIconHtml('custom reminder', 'w-9 h-9')}
                 <h2 class="text-sm font-extrabold text-white truncate">${sec.title}</h2>
               </div>
               <span class="text-[11px] font-mono text-slate-400 shrink-0">${done.length} done</span>
@@ -1453,7 +1627,7 @@
           const rem = normalizeReminder({ id: uid('rm'), text, date: dateEl.value || '', time: timeEl.value || '', done: false, createdAt: new Date().toISOString() });
           // If the scheduled time already passed, don't alert retroactively.
           const due = reminderDue(rem);
-          if (due && due <= new Date()) rem.notified = true;
+          if (due && due <= new Date()) { rem.notified = true; rem.notified30 = true; }
           state.reminders[s].push(rem);
           saveState();
           showToast(due ? `Reminder set: ${dueBadge(rem).text}` : 'Reminder added');
@@ -1492,47 +1666,79 @@
         }
       } catch (e) {}
     }
+    function refreshNextUp() {
+      const el = document.getElementById('nextUpBanner');
+      const html = nextUpHtml();
+      if (el && html) { const tmp = document.createElement('div'); tmp.innerHTML = html; el.replaceWith(tmp.firstElementChild); }
+      else if (el && !html) el.remove();
+      else if (!el && html && activeTab === 'today') render();
+    }
+
+    // 30-minute heads-up + on-time alerts for today's timed items, plus due reminders on other days.
     function checkDueReminders() {
       const now = new Date();
-      const fired = [];
-      REMINDER_SECTIONS.forEach(sec => {
-        (state.reminders[sec.id] || []).forEach(r => {
-          if (r.done || r.notified) return;
-          const due = reminderDue(r);
-          if (!due) return;
-          if (due <= now) {
-            r.notified = true;
-            fired.push({ sec, r });
-          }
-        });
-      });
-      // Planned jog, workouts, and to-dos with a reminder time today
-      const todayPlan = state.days[getDateKey(0)];
-      const timed = [];
-      if (todayPlan) {
-        if (todayPlan.jogKm) timed.push({ ref: todayPlan, jog: true, label: `${todayPlan.jogKm}K Jog`, done: todayPlan.jogDone });
-        (todayPlan.workouts || []).forEach(w => timed.push({ ref: w, label: w.name, done: w.done }));
-        (todayPlan.todos || []).forEach(t => timed.push({ ref: t, label: t.text, done: t.done }));
-      }
-      timed.forEach(x => {
+      const todayKey = getDateKey(0);
+      const heads = [];
+      const starts = [];
+      const todayItems = todayTimedItems();
+      const todayReminderIds = new Set(todayItems.filter(x => x.kind === 'reminder').map(x => x.id));
+
+      todayItems.forEach(x => {
+        if (x.done) return;
         const it = x.ref;
-        const notified = x.jog ? it.jogNotified : it.notified;
-        const time = x.jog ? it.jogTime : it.time;
-        if (!time || notified || x.done) return;
-        const [hh, mm] = time.split(':').map(Number);
-        const due = new Date(); due.setHours(hh, mm, 0, 0);
-        if (due <= now) {
-          if (x.jog) it.jogNotified = true; else it.notified = true;
-          fired.push({ sec: null, r: { text: x.label, id: 'plan-' + (it.id || 'jog') } });
+        const jog = x.kind === 'jog';
+        const mins = (x.at - now) / 60000;
+        const n30 = jog ? it.jogNotified30 : it.notified30;
+        const nAt = jog ? it.jogNotified : it.notified;
+        if (mins > 0 && mins <= 30 && !n30) {
+          if (jog) it.jogNotified30 = true; else it.notified30 = true;
+          heads.push({ x, mins: Math.max(1, Math.ceil(mins)) });
+        }
+        if (mins <= 0 && !nAt) {
+          if (jog) { it.jogNotified = true; it.jogNotified30 = true; } else { it.notified = true; it.notified30 = true; }
+          starts.push({ x });
         }
       });
-      if (!fired.length) return;
-      saveState();
-      fired.forEach(({ sec, r }) => {
-        showSystemNotification(sec ? `${sec.title.split(' • ')[0]} reminder` : "Today's plan reminder", r.text, 'alen-reminder-' + r.id);
+
+      // Reminders on other days (or without a time) keep the original due alert.
+      const otherDue = [];
+      REMINDER_SECTIONS.forEach(sec => {
+        (state.reminders[sec.id] || []).forEach(r => {
+          if (r.done || r.notified || todayReminderIds.has(r.id)) return;
+          const due = reminderDue(r);
+          if (!due) return;
+          if (r.date === todayKey && !r.time) {
+            // dated today without a time: heads-up 30 min before 9:00 AM, alert at 9:00 AM
+            const mins = (due - now) / 60000;
+            if (mins > 0 && mins <= 30 && !r.notified30) { r.notified30 = true; heads.push({ x: { label: r.text, time: '09:00', id: r.id, sec }, mins: Math.max(1, Math.ceil(mins)) }); }
+            if (mins <= 0) { r.notified = true; starts.push({ x: { label: r.text, time: '09:00', id: r.id, sec } }); }
+            return;
+          }
+          if (due <= now) { r.notified = true; otherDue.push({ sec, r }); }
+        });
       });
-      const first = fired[0];
-      showToast(fired.length === 1 ? `⏰ Reminder: ${first.r.text}` : `⏰ ${fired.length} reminders are due`);
+
+      refreshNextUp();
+      if (!heads.length && !starts.length && !otherDue.length) return;
+      saveState();
+      heads.forEach(({ x, mins }) => {
+        showSystemNotification('Upcoming in ' + mins + ' min', x.label + ' starts at ' + formatTime(x.time), 'alen-heads-' + todayKey + '-' + x.id);
+      });
+      starts.forEach(({ x }) => {
+        showSystemNotification('Starting now: ' + x.label, 'Scheduled for ' + formatTime(x.time), 'alen-start-' + todayKey + '-' + x.id);
+      });
+      otherDue.forEach(({ sec, r }) => {
+        showSystemNotification(sec.title.split(' \u2022 ')[0] + ' reminder', r.text, 'alen-reminder-' + r.id);
+      });
+      if (heads.length) {
+        const h = heads[0];
+        showToast('\ud83d\udd14 ' + (heads.length === 1 ? 'Starts in ' + h.mins + ' min: ' + h.x.label + ' (' + formatTime(h.x.time) + ')' : heads.length + ' items start within 30 min'));
+      } else if (starts.length) {
+        const st = starts[0];
+        showToast('\u23f0 ' + (starts.length === 1 ? 'Starting now: ' + st.x.label + ' (' + formatTime(st.x.time) + ')' : starts.length + ' items are starting now'));
+      } else {
+        showToast(otherDue.length === 1 ? '\u23f0 Reminder: ' + otherDue[0].r.text : '\u23f0 ' + otherDue.length + ' reminders are due');
+      }
       if (activeTab === 'reminders') render(); else updateHeader();
     }
 
@@ -1556,7 +1762,8 @@
       else if (st === 'unsupported') { badge.textContent = 'Not supported here'; badge.className = 'text-[11px] font-extrabold text-slate-400'; btn.classList.add('hidden'); }
       else { badge.textContent = 'Off'; badge.className = 'text-[11px] font-extrabold text-slate-400'; btn.classList.remove('hidden'); }
       const items = [];
-      REMINDER_SECTIONS.forEach(sec => (state.reminders[sec.id] || []).forEach(r => { if (!r.done) items.push({ sec, r, due: reminderDue(r) }); }));
+      const todayKey = getDateKey(0);
+      REMINDER_SECTIONS.forEach(sec => (state.reminders[sec.id] || []).forEach(r => { if (!r.done && r.date !== todayKey && !(!r.date && r.time)) items.push({ sec, r, due: reminderDue(r) }); }));
       items.sort((a, b) => {
         if (a.due && b.due) return a.due - b.due;
         if (a.due) return -1;
@@ -1564,7 +1771,20 @@
         return 0;
       });
       const list = document.getElementById('upcomingList');
+      const todayTimed = todayTimedItems();
+      const todayHtml = todayTimed.length ? '<p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tcyanbright pt-1">Today\'s Schedule</p>' + todayTimed.map(x => {
+        const icon = x.kind === 'reminder' ? reminderIconHtml(x.sec, x.ref, 'w-7 h-7') : '<span class="w-7 h-7 shrink-0 flex items-center justify-center overflow-hidden">' + getTodoIcon(x.label) + '</span>';
+        return '<div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slatecard border ' + (x.done ? 'border-temerald/40 opacity-60' : 'border-slateborder') + '">' + icon
+          + '<div class="flex-1 min-w-0"><p class="text-xs font-bold text-white break-words ' + (x.done ? 'line-through text-slate-400' : '') + '">' + escapeHtml(x.label) + '</p>'
+          + '<p class="text-[10px] text-slate-500">' + (x.done ? 'Done' : 'Planned') + '</p></div>'
+          + '<span class="shrink-0 px-2 py-0.5 rounded-full border border-tcyan/40 text-[10px] font-mono font-bold text-cyan-200">' + formatTime(x.time) + '</span></div>';
+      }).join('') : '';
+      const noteHtml = '<p class="text-[10px] text-slate-500 text-center">Alerts fire 30 minutes before and at the scheduled time.</p>';
       if (!items.length) {
+        list.innerHTML = (todayHtml || '<p class="text-[11px] text-slate-500 text-center py-2">No upcoming reminders.</p>') + noteHtml;
+        return;
+      }
+      if (false) {
         list.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-2">No upcoming reminders.</p>';
         return;
       }
@@ -1580,7 +1800,8 @@
             <span class="shrink-0 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${badge2.cls}">${badge2.text}</span>
           </div>
         `;
-      }).join('');
+      }).join('') + (todayHtml ? '' : '') ;
+      list.innerHTML = todayHtml + (todayHtml && items.length ? '<p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tamber pt-1">Upcoming Reminders</p>' : '') + list.innerHTML + noteHtml;
     }
     function showNotifMessage(text, ok) {
       const el = document.getElementById('notifMessage');
