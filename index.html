@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Alen's Daily</title>
+  <title>Alen's Daily Routine</title>
 
   <!-- iOS PWA Meta -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Alen's Daily" />
+  <meta name="apple-mobile-web-app-title" content="Alen's Daily Routine" />
   <meta name="theme-color" content="#090e17" />
   <link rel="manifest" href="./manifest.webmanifest?v=11" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7" />
@@ -210,7 +210,10 @@
       <div>
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-tcyanbright animate-pulse"></span>
-          <h1 class="text-lg font-black tracking-tight text-white">Alen's Daily</h1>
+          <button id="appNameBtn" type="button" aria-label="Rename app" title="Tap to rename" class="tap-spring flex items-center gap-1.5 min-w-0">
+            <h1 id="appNameTitle" class="text-lg font-black tracking-tight text-white truncate max-w-[190px]">Alen's Daily Routine</h1>
+            <svg class="w-3.5 h-3.5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
         </div>
         <p id="headerDate" class="text-[11px] font-mono text-slate-400">Loading...</p>
       </div>
@@ -293,6 +296,22 @@
       </div>
     </div>
 
+    <!-- Name Your App Modal -->
+    <div id="nameAppModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="nameAppTitle">
+      <div class="w-full max-w-[380px] rounded-3xl bg-slatehud border border-slateborder p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="nameAppTitle" class="text-lg font-extrabold text-white">Name Your App</h3>
+          <button id="closeNameAppModal" type="button" aria-label="Close" class="w-8 h-8 shrink-0 rounded-full bg-slatecard border border-slateborder text-slate-300 flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Give your app a name you like. You can change it anytime by tapping the name at the top.</p>
+        <input id="appNameInput" type="text" maxlength="30" placeholder="Alen's Daily Routine" class="w-full px-3 py-2.5 rounded-xl bg-slatecard border border-slateborder text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="keepDefaultNameBtn" type="button" class="w-full py-3 rounded-2xl bg-slatecard border border-slateborder text-cyan-200 font-bold text-sm tap-spring">Keep Default</button>
+          <button id="saveAppNameBtn" type="button" class="w-full py-3 rounded-2xl bg-tcyan text-obsidian font-extrabold text-sm tap-spring">Save Name</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Daily Streak Info Modal -->
     <div id="streakInfoModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="streakInfoTitle">
       <div class="w-full max-w-[380px] rounded-3xl bg-slatehud border border-slateborder p-5 shadow-2xl space-y-3.5">
@@ -334,15 +353,16 @@
 
   <script>
 
+
     // =========================================================================
-    // ALEN'S DAILY — STATE & LOCAL STORAGE
+    // ALEN'S DAILY ROUTINE: STATE & LOCAL STORAGE
     // =========================================================================
     const STORAGE_KEY = 'alen_daily_v1';
     const OLD_STORAGE_KEY = 'alen_deploy_log_v1';
+    const DEFAULT_APP_NAME = "Alen's Daily Routine";
     const XP_JOG = 35;
     const XP_WORKOUT = 25;
-    const XP_CUSTOM = 25;
-    const XP_HABIT = { coby: 25, mia: 25, hydrate: 20 };
+    const XP_TODO = 25;
     const XP_REMINDER = 15;
     const SPRITES = {
       neutral: './avatars/alen-neutral.webp?v=7',
@@ -353,11 +373,10 @@
     const JOG_OPTIONS = [3, 5, 8, 10];
     const WORKOUT_OPTIONS = ['Upper Body', 'Lower Body', 'Full Body', 'Core', 'Cardio', 'Stretching'];
     const OLD_SPLIT_MAP = { 'Push': 'Upper Body', 'Pull': 'Upper Body', 'Legs': 'Lower Body', 'Full Body': 'Full Body', 'Active Rest': 'Stretching' };
-    const WATER_ICON = `<svg class="w-7 h-7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c3.4 4.2 6.2 7.6 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 10.4 8.6 7 12 2.8Z" fill="#06B6D4" stroke="#22D3EE" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 14.2a3 3 0 0 0 2.2 3" stroke="#CFFAFE" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>`;
-    const HABIT_DEFS = [
-      { id: 'coby', label: 'Walk Coby', sub: 'Morning or evening walk', icon: `<img src="./avatars/icon-coby.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
-      { id: 'mia', label: 'Mia Time', sub: 'Quality time with Mia', icon: `<img src="./avatars/icon-mia.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
-      { id: 'hydrate', label: 'Hydrate', sub: 'Hit your daily water goal', icon: WATER_ICON },
+    const STARTER_TODOS = [
+      { id: 'starter-coby', text: 'Walk Coby' },
+      { id: 'starter-mia', text: 'Mia Time' },
+      { id: 'starter-hydrate', text: 'Hydrate' },
     ];
     const REMINDER_SECTIONS = [
       { id: 'kayla', title: 'Kayla • Date Plans', icon: './avatars/icon-kayla.png?v=10', placeholder: 'e.g. Dinner date at BGC...', empty: 'No date plans yet. Add one and set a date and time to get reminded.' },
@@ -372,6 +391,46 @@
       { level: 5, name: 'Beast', min: 1800 },
       { level: 6, name: 'Legend', min: 3000 },
     ];
+
+    // ----- Smart auto-matching icons for to-dos -----
+    const SVG_OPEN = '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    const ICON_FOOD = SVG_OPEN + '<g stroke="#FBBF24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11"/><path d="M16.5 3c-1.4 1.2-2 3-2 5.2 0 1.6.8 2.6 2 2.8v10"/></g></svg>';
+    const ICON_WEIGHTS = SVG_OPEN + '<g stroke="#A78BFA"><path d="M6.5 7v10M3.5 9v6M17.5 7v10M20.5 9v6M6.5 12h11"/></g></svg>';
+    const ICON_RUN = SVG_OPEN + '<g stroke="#34D399"><circle cx="14" cy="4.5" r="1.8"/><path d="M12.5 8.5 9 11l2.5 2.5-1.5 6.5M12.5 8.5l3 2.5 3 .5M11.5 13.5l4 2 1 5M9 11 6 12.5"/></g></svg>';
+    const ICON_FLOWER = SVG_OPEN + '<g stroke="#F472B6"><circle cx="12" cy="7" r="2.2"/><circle cx="8.2" cy="9.8" r="2.2"/><circle cx="15.8" cy="9.8" r="2.2"/><circle cx="9.8" cy="14" r="2.2"/><circle cx="14.2" cy="14" r="2.2"/></g><circle cx="12" cy="10.8" r="1.6" fill="#FDE68A" stroke="#FDE68A"/><path d="M12 16.5V21" stroke="#34D399"/></svg>';
+    const ICON_BUSINESS = SVG_OPEN + '<g stroke="#60A5FA"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 12.5h17"/></g></svg>';
+    const ICON_FAMILY = SVG_OPEN + '<g stroke="#FB923C"><circle cx="8" cy="7" r="2.3"/><circle cx="16" cy="7" r="2.3"/><path d="M4 19v-4a4 4 0 0 1 8 0v4M12 19v-4a4 4 0 0 1 8 0v4"/></g><circle cx="12" cy="13.5" r="1.5" stroke="#FDE68A"/><path d="M9.8 20v-2.4a2.2 2.2 0 0 1 4.4 0V20" stroke="#FDE68A"/></svg>';
+    const ICON_WATER = '<svg class="w-7 h-7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c3.4 4.2 6.2 7.6 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 10.4 8.6 7 12 2.8Z" fill="#06B6D4" stroke="#22D3EE" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 14.2a3 3 0 0 0 2.2 3" stroke="#CFFAFE" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>';
+    const ICON_DEFAULT = SVG_OPEN + '<g stroke="#22D3EE"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3.5v3M16 3.5v3M4 9.5h16"/><path d="m8.8 14.5 2.2 2.2 4.2-4.4"/></g></svg>';
+    const pixelIcon = (who) => `<img src="./avatars/icon-${who}.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />`;
+    const ICON_RULES = [
+      { cat: 'kayla', words: ['kayla', 'wife', 'fiancee', 'fiancée', 'aan', 'spouse'], icon: () => pixelIcon('kayla') },
+      { cat: 'mia', words: ['mia', 'baby', 'daughter', 'toddler', 'pedia'], icon: () => pixelIcon('mia') },
+      { cat: 'coby', words: ['coby', 'dog', 'puppy', 'pup', 'vet', 'groom'], icon: () => pixelIcon('coby') },
+      { cat: 'food', words: ['food', 'eat', 'meal', 'lunch', 'dinner', 'breakfast', 'cook', 'snack', 'grocer', 'coffee', 'diet', 'protein', 'restaurant'], icon: () => ICON_FOOD },
+      { cat: 'weights', words: ['weight', 'gym', 'lift', 'bench', 'squat', 'deadlift', 'dumbbell', 'pushup', 'push-up', 'push up', 'pullup', 'pull-up', 'pull up', 'workout', 'bicep', 'chest', 'back', 'leg', 'shoulder', 'abs', 'core'], icon: () => ICON_WEIGHTS },
+      { cat: 'run', words: ['running', 'run', 'jogging', 'jog', 'cardio', 'sprint', 'treadmill', 'marathon', 'km', 'walk'], icon: () => ICON_RUN },
+      { cat: 'date', words: ['date', 'anniversary', 'romantic', 'flower', 'bouquet', 'movie night'], icon: () => ICON_FLOWER },
+      { cat: 'business', words: ['business', 'work', 'meeting', 'client', 'ads', 'campaign', 'email', 'call', 'report', 'office', 'invoice', 'deck', 'project', 'pitch'], icon: () => ICON_BUSINESS },
+      { cat: 'family', words: ['family', 'parents', 'mom', 'dad', 'sister', 'brother', 'relatives', 'reunion', 'home', 'house'], icon: () => ICON_FAMILY },
+      { cat: 'water', words: ['water', 'hydrate', 'drink'], icon: () => ICON_WATER },
+    ];
+    function getTodoCategory(text) {
+      const t = String(text || '').toLowerCase();
+      for (const rule of ICON_RULES) {
+        for (const w of rule.words) {
+          const esc = w.replace(/[-]/g, '[- ]?').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp('(^|[^a-z])' + esc, 'i');
+          if (re.test(t)) return rule.cat;
+        }
+      }
+      return 'default';
+    }
+    function getTodoIcon(text) {
+      const cat = getTodoCategory(text);
+      const rule = ICON_RULES.find(r => r.cat === cat);
+      return rule ? rule.icon() : ICON_DEFAULT;
+    }
 
     function dateKeyOf(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -389,13 +448,17 @@
       return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
     function uid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
+    function cleanTime(t) { return (typeof t === 'string' && /^\d{2}:\d{2}$/.test(t)) ? t : ''; }
 
     function emptyDay() {
       return {
-        jogKm: null,
-        workouts: [],          // multi-select from WORKOUT_OPTIONS
-        customWorkouts: [],    // [{ id, name, done }]
-        habits: { coby: false, mia: false, hydrate: false },
+        jogKm: null,        // planned jog distance or null
+        jogDone: false,     // jog only counts once checked off
+        jogTime: '',
+        jogNotified: false,
+        workouts: [],       // planned workouts [{ id, name, done, time, notified }]
+        todos: [],          // [{ id, text, done, time, daily, notified, templateId }]
+        todosInit: false,   // starter/daily to-dos already placed for this day
       };
     }
     function defaultState() {
@@ -403,26 +466,56 @@
         days: {},
         reminders: { kayla: [], mia: [], coby: [] },
         reminderXp: {},        // reminderId -> dateKey when +15 XP was earned
+        dailyTodos: [],        // [{ id, text, time }] repeating daily to-dos
+        appName: DEFAULT_APP_NAME,
+        appNameSet: false,
       };
     }
     function cleanKm(v) {
       const km = Number(v);
       return Number.isFinite(km) && km > 0 && km <= 200 ? Math.round(km * 10) / 10 : null;
     }
-    function normalizeDay(d, fromOld) {
+    function starterTodos(habitsDone) {
+      return STARTER_TODOS.map(s => ({ id: s.id, text: s.text, done: !!(habitsDone && habitsDone[s.id.replace('starter-', '')]), time: '', daily: true, notified: false, templateId: s.id }));
+    }
+    // fromOld: 0 = current v12 format, 1 = deploy log format, 2 = v11 format
+    function normalizeDay(d, fromOld, isPast) {
       const base = emptyDay();
       if (!d || typeof d !== 'object') return base;
       base.jogKm = cleanKm(d.jogKm);
-      let ws = Array.isArray(d.workouts) ? d.workouts : [];
-      if (fromOld && typeof d.gymSplit === 'string' && OLD_SPLIT_MAP[d.gymSplit]) ws = ws.concat([OLD_SPLIT_MAP[d.gymSplit]]);
-      base.workouts = WORKOUT_OPTIONS.filter(w => ws.includes(w));
-      base.customWorkouts = (Array.isArray(d.customWorkouts) ? d.customWorkouts : [])
-        .filter(w => w && typeof w.name === 'string' && w.name.trim())
-        .slice(0, 30)
-        .map(w => ({ id: String(w.id || uid('cw')), name: w.name.trim().slice(0, 40), done: !!w.done }));
-      ['coby', 'mia', 'hydrate'].forEach(h => {
-        base.habits[h] = fromOld ? !!(d.quests && d.quests[h]) : !!(d.habits && d.habits[h]);
+      base.jogTime = cleanTime(d.jogTime);
+      base.jogNotified = !!d.jogNotified;
+      const legacy = fromOld > 0 || typeof d.jogDone !== 'boolean';
+      base.jogDone = !!base.jogKm && (legacy ? true : d.jogDone);
+
+      const rawW = Array.isArray(d.workouts) ? d.workouts : [];
+      const list = [];
+      rawW.forEach(w => {
+        if (typeof w === 'string') {
+          if (WORKOUT_OPTIONS.includes(w) && !list.some(x => x.name === w)) list.push({ id: uid('wk'), name: w, done: true, time: '', notified: false });
+        } else if (w && typeof w.name === 'string' && w.name.trim()) {
+          list.push({ id: String(w.id || uid('wk')), name: w.name.trim().slice(0, 40), done: !!w.done, time: cleanTime(w.time), notified: !!w.notified });
+        }
       });
+      if (fromOld === 1 && typeof d.gymSplit === 'string' && OLD_SPLIT_MAP[d.gymSplit] && !list.some(x => x.name === OLD_SPLIT_MAP[d.gymSplit])) {
+        list.push({ id: uid('wk'), name: OLD_SPLIT_MAP[d.gymSplit], done: true, time: '', notified: false });
+      }
+      (Array.isArray(d.customWorkouts) ? d.customWorkouts : []).forEach(w => {
+        if (w && typeof w.name === 'string' && w.name.trim()) list.push({ id: String(w.id || uid('cw')), name: w.name.trim().slice(0, 40), done: !!w.done, time: cleanTime(w.time), notified: !!w.notified });
+      });
+      base.workouts = list.slice(0, 40);
+
+      if (Array.isArray(d.todos)) {
+        base.todos = d.todos
+          .filter(t => t && typeof t.text === 'string' && t.text.trim())
+          .slice(0, 60)
+          .map(t => ({ id: String(t.id || uid('td')), text: t.text.trim().slice(0, 60), done: !!t.done, time: cleanTime(t.time), daily: !!t.daily, notified: !!t.notified, templateId: t.templateId ? String(t.templateId) : null }));
+        base.todosInit = d.todosInit !== false;
+      } else if (fromOld > 0 || d.habits || d.quests) {
+        const h = fromOld === 1 ? (d.quests || {}) : (d.habits || {});
+        base.todos = starterTodos(h);
+        base.todosInit = true;
+      }
       return base;
     }
     function normalizeReminder(r) {
@@ -431,7 +524,7 @@
         id: String(r.id || uid('rm')),
         text: r.text.trim().slice(0, 80),
         date: (typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : '',
-        time: (typeof r.time === 'string' && /^\d{2}:\d{2}$/.test(r.time)) ? r.time : '',
+        time: cleanTime(r.time),
         done: !!r.done,
         doneAt: typeof r.doneAt === 'string' ? r.doneAt : null,
         notified: !!r.notified,
@@ -441,13 +534,14 @@
     function loadState() {
       const st = defaultState();
       let loaded = false;
+      const todayKey = getDateKey(0);
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const p = JSON.parse(raw) || {};
           loaded = true;
           if (p.days && typeof p.days === 'object') {
-            Object.keys(p.days).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) st.days[k] = normalizeDay(p.days[k], false); });
+            Object.keys(p.days).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) st.days[k] = normalizeDay(p.days[k], 0, k < todayKey); });
           }
           ['kayla', 'mia', 'coby'].forEach(s => {
             const arr = p.reminders && Array.isArray(p.reminders[s]) ? p.reminders[s] : [];
@@ -456,10 +550,18 @@
           if (p.reminderXp && typeof p.reminderXp === 'object') {
             Object.keys(p.reminderXp).forEach(id => { if (/^\d{4}-\d{2}-\d{2}$/.test(p.reminderXp[id])) st.reminderXp[id] = p.reminderXp[id]; });
           }
+          if (Array.isArray(p.dailyTodos)) {
+            st.dailyTodos = p.dailyTodos.filter(t => t && typeof t.text === 'string' && t.text.trim()).map(t => ({ id: String(t.id || uid('dt')), text: t.text.trim().slice(0, 60), time: cleanTime(t.time) }));
+          } else {
+            st.dailyTodos = STARTER_TODOS.map(s => ({ id: s.id, text: s.text, time: '' }));
+          }
+          st.appNameSet = !!p.appNameSet;
+          st.appName = (typeof p.appName === 'string' && p.appName.trim()) ? p.appName.trim().slice(0, 30) : DEFAULT_APP_NAME;
         }
       } catch (e) {}
       if (!loaded) {
-        // One-time migration from the previous version: keep jogs, workouts, custom workouts, Coby walks and Mia time only.
+        st.dailyTodos = STARTER_TODOS.map(s => ({ id: s.id, text: s.text, time: '' }));
+        // One-time migration from the deploy-log version, if present.
         try {
           const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
           if (oldRaw) {
@@ -467,11 +569,9 @@
             if (o.days && typeof o.days === 'object') {
               Object.keys(o.days).forEach(k => {
                 if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
-                const day = normalizeDay(o.days[k], true);
-                if (day.jogKm || day.workouts.length || day.customWorkouts.length || day.habits.coby || day.habits.mia) st.days[k] = day;
+                st.days[k] = normalizeDay(o.days[k], 1, k < todayKey);
               });
             }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
           }
         } catch (e) {}
       }
@@ -482,44 +582,60 @@
     let activeTab = 'today';
     let summaryRange = 'week';
     let toastTimer = null;
+    let todoDailyOn = false;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function ensureTodayTodos(d) {
+      if (d.todosInit) return;
+      const existing = new Set(d.todos.map(t => t.templateId).filter(Boolean));
+      state.dailyTodos.forEach(tpl => {
+        if (!existing.has(tpl.id)) d.todos.push({ id: uid('td'), text: tpl.text, done: false, time: tpl.time || '', daily: true, notified: false, templateId: tpl.id });
+      });
+      d.todosInit = true;
     }
     function getTodayData() {
       const k = getDateKey(0);
       if (!state.days[k]) state.days[k] = emptyDay();
       const d = state.days[k];
       if (!Array.isArray(d.workouts)) d.workouts = [];
-      if (!Array.isArray(d.customWorkouts)) d.customWorkouts = [];
-      if (!d.habits) d.habits = { coby: false, mia: false, hydrate: false };
+      if (!Array.isArray(d.todos)) d.todos = [];
+      ensureTodayTodos(d);
       return d;
     }
 
-    // Today's goals: Daily Jog, Workouts (done when at least one workout is picked),
-    // each custom workout added for the day, and the 3 daily habits.
-    function getDayCompletion(day) {
-      if (!day) return { done: 0, total: 5, pct: 0 };
-      let done = 0;
-      if (day.jogKm) done++;
-      if (Array.isArray(day.workouts) && day.workouts.length) done++;
-      const customs = Array.isArray(day.customWorkouts) ? day.customWorkouts : [];
-      done += customs.filter(w => w.done).length;
-      ['coby', 'mia', 'hydrate'].forEach(h => { if (day.habits && day.habits[h]) done++; });
-      const total = 5 + customs.length;
-      return { done, total, pct: Math.round((done / total) * 100) };
+    function remindersDueOn(key) {
+      const out = [];
+      REMINDER_SECTIONS.forEach(sec => (state.reminders[sec.id] || []).forEach(r => { if (r.date === key) out.push({ sec, r }); }));
+      return out;
+    }
+
+    // Progress = checked-off items / planned items (planned jog, planned workouts, to-dos, reminders due that day).
+    function getDayCompletion(day, key) {
+      const k = key || getDateKey(0);
+      let done = 0, total = 0;
+      if (day) {
+        if (day.jogKm) { total++; if (day.jogDone) done++; }
+        (Array.isArray(day.workouts) ? day.workouts : []).forEach(w => { total++; if (w.done) done++; });
+        (Array.isArray(day.todos) ? day.todos : []).forEach(t => { total++; if (t.done) done++; });
+      } else if (k === getDateKey(0)) {
+        total += state.dailyTodos.length;
+      }
+      remindersDueOn(k).forEach(({ r }) => { total++; if (r.done) done++; });
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      return { done, total, pct };
     }
     function dayXp(day) {
       if (!day) return 0;
       let xp = 0;
-      if (day.jogKm) xp += XP_JOG;
-      xp += (Array.isArray(day.workouts) ? day.workouts.length : 0) * XP_WORKOUT;
-      (Array.isArray(day.customWorkouts) ? day.customWorkouts : []).forEach(w => { if (w.done) xp += XP_CUSTOM; });
-      ['coby', 'mia', 'hydrate'].forEach(h => { if (day.habits && day.habits[h]) xp += XP_HABIT[h]; });
+      if (day.jogKm && day.jogDone) xp += XP_JOG;
+      (Array.isArray(day.workouts) ? day.workouts : []).forEach(w => { if (w.done) xp += XP_WORKOUT; });
+      (Array.isArray(day.todos) ? day.todos : []).forEach(t => { if (t.done) xp += XP_TODO; });
       return xp;
     }
     function isDayActive(d) {
-      return !!d && getDayCompletion(d).done > 0;
+      return !!d && dayXp(d) > 0;
     }
     function computeStreak() {
       let streak = 0;
@@ -559,12 +675,13 @@
       if (pct >= 50) return 'happy';
       return 'neutral';
     }
+    // The pixel avatar cheers Alen on.
     function getStatusMeta() {
-      const { done, pct } = getDayCompletion(getTodayData());
-      if (done === 0 || pct === 0) return { badge: 'READY', cls: 'bg-slateborder/60 text-slate-200 border-slateborder', line: 'Log your first goal for today.' };
-      if (pct >= 100) return { badge: 'DONE', cls: 'bg-temerald/20 text-emerald-300 border-temerald/50', line: 'All goals completed for today!' };
-      if (pct >= 50) return { badge: 'ON TRACK', cls: 'bg-tcyan/20 text-tcyanbright border-tcyan/50', line: 'More than halfway there.' };
-      return { badge: 'STARTED', cls: 'bg-tamber/15 text-amber-300 border-tamber/40', line: 'Good start—keep going.' };
+      const { done, total, pct } = getDayCompletion(getTodayData());
+      if (done === 0 || pct === 0) return { badge: 'READY', cls: 'bg-slateborder/60 text-slate-200 border-slateborder', line: "Ready when you are! Let's knock out our first goal." };
+      if (total > 0 && pct >= 100) return { badge: 'DONE', cls: 'bg-temerald/20 text-emerald-300 border-temerald/50', line: 'Crushed every goal today! Time to chill!' };
+      if (pct >= 50) return { badge: 'ON TRACK', cls: 'bg-tcyan/20 text-tcyanbright border-tcyan/50', line: 'More than halfway there! Finish strong!' };
+      return { badge: 'STARTED', cls: 'bg-tamber/15 text-amber-300 border-tamber/40', line: 'Nice start! Keep it rolling, you got this!' };
     }
 
     function showToast(msg) {
@@ -637,7 +754,17 @@
 
     // =========================================================================
     // TODAY
+
     // =========================================================================
+    // TODAY
+    // =========================================================================
+    function timeInputHtml(kind, id, value) {
+      return `<input type="time" data-time-kind="${kind}" data-time-id="${escapeHtml(id)}" value="${value || ''}" aria-label="Reminder time (optional)" title="Reminder time (optional)" class="plan-time w-[84px] shrink-0 px-1.5 py-1 rounded-lg bg-obsidian border border-slateborder text-[10px] font-mono ${value ? 'text-cyan-200' : 'text-slate-500'} focus:outline-none focus:border-tcyan" />`;
+    }
+    function checkCircleHtml(attr, done) {
+      return `<button ${attr} type="button" aria-label="${done ? 'Mark not done' : 'Mark done'}" class="tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${done ? 'bg-tcyanbright text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>`;
+    }
+
     function renderToday() {
       const today = getTodayData();
       const { done, total, pct } = getDayCompletion(today);
@@ -645,12 +772,26 @@
       const rank = getRankInfo(xp);
       const sprite = SPRITES[getAvatarState()];
       const meta = getStatusMeta();
-      const customs = today.customWorkouts;
       const customJog = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
-      const workoutsPicked = today.workouts.length;
-      const habitsDone = HABIT_DEFS.filter(h => today.habits[h.id]).length;
-      const fitnessLogged = (today.jogKm ? 1 : 0) + (workoutsPicked ? 1 : 0) + customs.filter(w => w.done).length;
-      const fitnessTotal = 2 + customs.length;
+      const plannedNames = today.workouts.map(w => w.name);
+      const fitnessTotal = (today.jogKm ? 1 : 0) + today.workouts.length;
+      const fitnessDone = (today.jogKm && today.jogDone ? 1 : 0) + today.workouts.filter(w => w.done).length;
+      const todos = today.todos;
+      const dueToday = remindersDueOn(getDateKey(0));
+      const todoDone = todos.filter(t => t.done).length + dueToday.filter(x => x.r.done).length;
+      const todoTotal = todos.length + dueToday.length;
+
+      const plannedRow = (opts) => `
+        <div class="flex items-center gap-2 px-2.5 py-2 rounded-xl border ${opts.done ? 'bg-tcyan/15 border-tcyan' : 'bg-slatecard border-slateborder'}">
+          ${checkCircleHtml(opts.toggleAttr, opts.done)}
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold truncate ${opts.done ? 'text-cyan-200 line-through decoration-tcyan/60' : 'text-white'}">${escapeHtml(opts.label)}</p>
+            <p class="text-[10px] font-mono ${opts.done ? 'text-emerald-300' : 'text-slate-500'}">${opts.done ? 'Done' : 'Planned'}</p>
+          </div>
+          ${timeInputHtml(opts.kind, opts.id, opts.time)}
+          <button ${opts.deleteAttr} type="button" aria-label="Remove ${escapeHtml(opts.label)}" class="tap-spring w-6 h-6 shrink-0 rounded-full text-slate-400 flex items-center justify-center text-sm font-bold">×</button>
+        </div>
+      `;
 
       return `
         <!-- Status card -->
@@ -665,7 +806,7 @@
                 <span class="text-[11px] font-mono font-bold text-tcyanbright">LV.${rank.level} • ${rank.name}</span>
               </div>
               <p class="text-[13px] font-bold text-white leading-snug">${meta.line}</p>
-              <p class="text-[11px] font-mono text-slate-400 mt-1">${done}/${total} goals • ${xp} XP</p>
+              <p class="text-[11px] font-mono text-slate-400 mt-1">${done}/${total} done • ${xp} XP</p>
             </div>
           </div>
           <div class="mt-3.5 pt-2.5 border-t border-slateborder/60">
@@ -682,15 +823,15 @@
           </div>
         </section>
 
-        <!-- Fitness -->
+        <!-- Fitness: plan, then check off when done -->
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3.5">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Fitness</h2>
-            <span class="text-[11px] font-mono text-slate-400">${fitnessLogged}/${fitnessTotal} done</span>
+            <span class="text-[11px] font-mono text-slate-400">${fitnessTotal ? `${fitnessDone}/${fitnessTotal} done` : 'Nothing planned'}</span>
           </div>
 
           <div>
-            <p class="text-[11px] font-bold text-slate-300 mb-2">Daily Jog <span class="font-normal text-slate-500">· pick a distance</span></p>
+            <p class="text-[11px] font-bold text-slate-300 mb-2">Daily Jog <span class="font-normal text-slate-500">· plan a distance, check it off after</span></p>
             <div class="grid grid-cols-4 gap-2">
               ${JOG_OPTIONS.map(km => {
                 const active = today.jogKm === km;
@@ -700,24 +841,29 @@
               }).join('')}
             </div>
             <div class="mt-2 flex items-center gap-2">
-              <button id="customJogBtn" type="button" class="tap-spring px-3 py-1.5 rounded-full border text-[11px] font-mono font-extrabold ${customJog ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-tcyanbright border-tcyan/40'}">${customJog ? `${today.jogKm}K ✓` : '+ Custom'}</button>
+              <button id="customJogBtn" type="button" class="tap-spring px-3 py-1.5 rounded-full border text-[11px] font-mono font-extrabold ${customJog ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-tcyanbright border-tcyan/40'}">${customJog ? `${today.jogKm}K planned` : '+ Custom'}</button>
               <div id="customJogBox" class="hidden flex-1 flex items-center gap-1.5">
                 <input id="customJogInput" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" placeholder="km, e.g. 6" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slatecard border border-slateborder text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
-                <button id="customJogLogBtn" type="button" class="tap-spring px-3 py-1.5 rounded-xl bg-tcyan text-obsidian text-[11px] font-extrabold">Log</button>
+                <button id="customJogLogBtn" type="button" class="tap-spring px-3 py-1.5 rounded-xl bg-tcyan text-obsidian text-[11px] font-extrabold">Plan</button>
               </div>
             </div>
+            ${today.jogKm ? `
+              <div class="mt-2">
+                ${plannedRow({ label: `${today.jogKm}K Jog`, done: today.jogDone, time: today.jogTime, kind: 'jog', id: 'jog', toggleAttr: 'data-jog-toggle="1"', deleteAttr: 'data-jog-clear="1"' })}
+              </div>
+            ` : ''}
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-2">
-              <p class="text-[11px] font-bold text-slate-300">Workouts <span class="font-normal text-slate-500">· tap all that you did today</span></p>
-              <span class="text-[10px] font-mono text-slate-400">${workoutsPicked} picked</span>
+              <p class="text-[11px] font-bold text-slate-300">Workouts <span class="font-normal text-slate-500">· tap to plan, check off after</span></p>
+              <span class="text-[10px] font-mono text-slate-400">${today.workouts.length} planned</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
               ${WORKOUT_OPTIONS.map(w => {
-                const active = today.workouts.includes(w);
+                const active = plannedNames.includes(w);
                 return `
-                  <button data-workout="${w}" aria-pressed="${active}" class="workout-chip tap-spring px-1 py-2.5 rounded-xl border text-xs font-bold whitespace-nowrap ${active ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-slate-200 border-slateborder'}">${active ? '✓ ' : ''}${w}</button>
+                  <button data-workout="${w}" aria-pressed="${active}" class="workout-chip tap-spring px-1 py-2.5 rounded-xl border text-xs font-bold whitespace-nowrap ${active ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-slate-200 border-slateborder'}">${w}</button>
                 `;
               }).join('')}
             </div>
@@ -727,105 +873,138 @@
             <p class="text-[11px] font-bold text-slate-300 mb-2">Custom Workouts <span class="font-normal text-slate-500">· e.g. Push-ups, Bench Press</span></p>
             <div class="flex items-center gap-2">
               <input id="customWorkoutInput" type="text" maxlength="40" placeholder="Add custom workout for today..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
-              <button id="customWorkoutAddBtn" type="button" class="tap-spring shrink-0 px-3.5 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">+ Add</button>
+              <input id="customWorkoutTime" type="time" aria-label="Reminder time (optional)" title="Reminder time (optional)" class="w-[84px] shrink-0 px-1.5 py-2 rounded-xl bg-slatecard border border-slateborder text-[10px] font-mono text-slate-400 focus:outline-none focus:border-tcyan" />
+              <button id="customWorkoutAddBtn" type="button" class="tap-spring shrink-0 px-3 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">+ Add</button>
             </div>
-            ${customs.length ? `
-              <div class="mt-2 space-y-1.5">
-                ${customs.map(w => `
-                  <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${w.done ? 'bg-tcyan/15 border-tcyan' : 'bg-slatecard border-slateborder'}">
-                    <button data-custom-toggle="${escapeHtml(w.id)}" type="button" aria-label="${w.done ? 'Mark not done' : 'Mark done'}" class="custom-toggle tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${w.done ? 'bg-tcyanbright text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>
-                    <span class="flex-1 min-w-0 text-xs font-bold truncate ${w.done ? 'text-cyan-200 line-through decoration-tcyan/60' : 'text-white'}">${escapeHtml(w.name)}</span>
-                    <button data-custom-delete="${escapeHtml(w.id)}" type="button" aria-label="Delete ${escapeHtml(w.name)}" class="custom-delete tap-spring w-6 h-6 shrink-0 rounded-full text-slate-400 flex items-center justify-center text-sm font-bold">×</button>
+          </div>
+
+          ${today.workouts.length ? `
+            <div>
+              <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-1.5">Planned workouts</p>
+              <div class="space-y-1.5">
+                ${today.workouts.map(w => plannedRow({ label: w.name, done: w.done, time: w.time, kind: 'workout', id: w.id, toggleAttr: `data-workout-toggle="${escapeHtml(w.id)}"`, deleteAttr: `data-workout-delete="${escapeHtml(w.id)}"` })).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </section>
+
+        <!-- Today's To-Do List -->
+        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Today's To-Do List</h2>
+            <span class="text-[11px] font-mono text-slate-400">${todoDone}/${todoTotal} done</span>
+          </div>
+
+          <div class="space-y-2">
+            <input id="todoInput" type="text" maxlength="60" placeholder="Add a to-do for today..." class="w-full px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
+            <div class="flex items-center gap-2">
+              <input id="todoTime" type="time" aria-label="Reminder time (optional)" title="Reminder time (optional)" class="w-[92px] shrink-0 px-1.5 py-2 rounded-xl bg-slatecard border border-slateborder text-[11px] font-mono text-slate-400 focus:outline-none focus:border-tcyan" />
+              <button id="todoDailyBtn" type="button" aria-pressed="${todoDailyOn}" class="tap-spring px-3 py-2 rounded-full border text-[11px] font-extrabold ${todoDailyOn ? 'bg-tcyan/20 text-tcyanbright border-tcyan' : 'bg-slatecard text-slate-400 border-slateborder'}">${todoDailyOn ? '↻ Daily ✓' : '↻ Daily'}</button>
+              <button id="todoAddBtn" type="button" class="tap-spring ml-auto shrink-0 px-3.5 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">+ Add</button>
+            </div>
+          </div>
+
+          ${todos.length ? `
+            <div class="space-y-2">
+              ${todos.map(t => `
+                <div class="flex items-center gap-2 px-2.5 py-2 rounded-2xl border ${t.done ? 'bg-tcyan/15 border-tcyan' : 'bg-slatecard border-slateborder'}">
+                  <span class="w-[42px] h-[42px] shrink-0 flex items-center justify-center" data-todo-icon="${getTodoCategory(t.text)}">${getTodoIcon(t.text)}</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm font-extrabold leading-tight truncate ${t.done ? 'text-cyan-200 line-through decoration-tcyan/60' : 'text-white'}">${escapeHtml(t.text)}</p>
+                    <div class="flex items-center gap-1.5 mt-1">
+                      ${t.daily ? '<span class="text-[10px] font-mono text-slate-500">↻ Daily</span>' : ''}
+                      ${timeInputHtml('todo', t.id, t.time)}
+                    </div>
+                  </div>
+                  ${checkCircleHtml(`data-todo-toggle="${escapeHtml(t.id)}"`, t.done)}
+                  <button data-todo-delete="${escapeHtml(t.id)}" type="button" aria-label="Remove ${escapeHtml(t.text)}" class="tap-spring w-6 h-6 shrink-0 rounded-full text-slate-400 flex items-center justify-center text-sm font-bold">×</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : '<p class="text-[11px] text-slate-500 text-center py-1.5">No to-dos for today yet. Add one above.</p>'}
+
+          ${dueToday.length ? `
+            <div class="pt-1.5">
+              <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tamber mb-1.5">Due Today</p>
+              <div class="space-y-1.5">
+                ${dueToday.map(({ sec, r }) => `
+                  <div class="flex items-center gap-2 px-2.5 py-2 rounded-xl border ${r.done ? 'bg-temerald/10 border-temerald/40' : 'bg-slatecard border-slateborder'}">
+                    <img src="${sec.icon}" alt="" class="mini-pixel-icon shrink-0" draggable="false" />
+                    <div class="flex-1 min-w-0">
+                      <p class="text-xs font-bold truncate ${r.done ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(r.text)}</p>
+                      <p class="text-[10px] text-slate-500">${sec.title}${r.time ? ` · ${formatTime(r.time)}` : ''}</p>
+                    </div>
+                    <button data-today-rem="${sec.id}:${escapeHtml(r.id)}" type="button" aria-label="${r.done ? 'Mark not done' : 'Mark done'}" class="today-rem-toggle tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${r.done ? 'bg-temerald text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>
                   </div>
                 `).join('')}
               </div>
-            ` : ''}
-          </div>
-        </section>
-
-        <!-- Daily Habits -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Daily Habits</h2>
-            <span class="text-[11px] font-mono text-slate-400">${habitsDone}/3 done</span>
-          </div>
-          ${HABIT_DEFS.map(h => {
-            const checked = !!today.habits[h.id];
-            return `
-              <button data-habit="${h.id}" class="habit-btn tap-spring w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left ${checked ? 'bg-tcyan/15 border-tcyan text-white' : 'bg-slatecard border-slateborder text-slate-200'}">
-                <div class="flex items-center gap-3">
-                  <span class="w-[42px] h-[42px] shrink-0 flex items-center justify-center">${h.icon}</span>
-                  <div>
-                    <p class="text-sm font-extrabold leading-tight ${checked ? 'text-cyan-200' : 'text-white'}">${h.label}</p>
-                    <p class="text-[11px] text-slate-400">${h.sub}</p>
-                  </div>
-                </div>
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${checked ? 'bg-tcyanbright text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</span>
-              </button>
-            `;
-          }).join('')}
+            </div>
+          ` : ''}
         </section>
       `;
     }
 
     function bindTodayEvents() {
+      // Jog planning
+      const planJog = (km) => {
+        const today = getTodayData();
+        if (today.jogKm === km) return;
+        today.jogKm = km;
+        today.jogNotified = false;
+        saveState();
+        showToast(`Planned: ${km}K jog. Check it off when done!`);
+        render();
+      };
       document.querySelectorAll('.jog-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const km = Number(btn.dataset.jog);
-          const today = getTodayData();
-          const wasSame = today.jogKm === km;
-          const fresh = !today.jogKm;
-          today.jogKm = wasSame ? null : km;
-          saveState();
-          if (wasSame) showToast(`${km}K jog removed`);
-          else triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_JOG} XP` : ''}`);
-          render();
-        });
+        btn.addEventListener('click', () => planJog(Number(btn.dataset.jog)));
       });
-
       const customJogBtn = document.getElementById('customJogBtn');
       const customJogBox = document.getElementById('customJogBox');
       const customJogInput = document.getElementById('customJogInput');
-      const logCustomJog = () => {
+      const planCustomJog = () => {
         const km = Math.round(Number(customJogInput.value) * 10) / 10;
         if (!Number.isFinite(km) || km <= 0 || km > 200) { showToast('Enter a distance in km'); customJogInput.focus(); return; }
-        const today = getTodayData();
-        const fresh = !today.jogKm;
-        today.jogKm = km;
-        saveState();
-        triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_JOG} XP` : ''}`);
-        render();
+        planJog(km);
       };
       customJogBtn.addEventListener('click', () => {
-        const today = getTodayData();
-        const isCustom = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
-        if (isCustom) {
-          const km = today.jogKm;
-          today.jogKm = null;
-          saveState();
-          showToast(`${km}K jog removed`);
-          render();
-          return;
-        }
         customJogBox.classList.toggle('hidden');
         if (!customJogBox.classList.contains('hidden')) customJogInput.focus();
       });
-      document.getElementById('customJogLogBtn').addEventListener('click', logCustomJog);
-      customJogInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); logCustomJog(); } });
+      document.getElementById('customJogLogBtn').addEventListener('click', planCustomJog);
+      customJogInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); planCustomJog(); } });
 
+      const jogToggle = document.querySelector('[data-jog-toggle]');
+      if (jogToggle) jogToggle.addEventListener('click', () => {
+        const today = getTodayData();
+        today.jogDone = !today.jogDone;
+        saveState();
+        if (today.jogDone) triggerCelebration(`${today.jogKm}K jog done · +${XP_JOG} XP`);
+        render();
+      });
+      const jogClear = document.querySelector('[data-jog-clear]');
+      if (jogClear) jogClear.addEventListener('click', () => {
+        const today = getTodayData();
+        const km = today.jogKm;
+        today.jogKm = null; today.jogDone = false; today.jogTime = ''; today.jogNotified = false;
+        saveState();
+        showToast(`${km}K jog removed`);
+        render();
+      });
+
+      // Workout planning (chips toggle planned state)
       document.querySelectorAll('.workout-chip').forEach(btn => {
         btn.addEventListener('click', () => {
           const w = btn.dataset.workout;
           const today = getTodayData();
-          if (today.workouts.includes(w)) {
-            today.workouts = today.workouts.filter(x => x !== w);
+          const existing = today.workouts.find(x => x.name === w);
+          if (existing) {
+            today.workouts = today.workouts.filter(x => x !== existing);
             saveState();
-            showToast(`${w} removed`);
+            showToast(`${w} removed from today's plan`);
           } else {
-            today.workouts.push(w);
-            today.workouts = WORKOUT_OPTIONS.filter(x => today.workouts.includes(x));
+            today.workouts.push({ id: uid('wk'), name: w, done: false, time: '', notified: false });
             saveState();
-            triggerCelebration(`${w} logged · +${XP_WORKOUT} XP`);
+            showToast(`Planned: ${w}. Check it off when done!`);
           }
           render();
         });
@@ -835,51 +1014,129 @@
       const addCustomWorkout = () => {
         const name = (cwInput.value || '').trim().slice(0, 40);
         if (!name) { cwInput.focus(); return; }
+        const time = cleanTime(document.getElementById('customWorkoutTime').value);
         const today = getTodayData();
-        today.customWorkouts.push({ id: uid('cw'), name, done: false });
+        today.workouts.push({ id: uid('cw'), name, done: false, time, notified: false });
         saveState();
-        showToast(`Added: ${name}`);
+        showToast(`Planned: ${name}. Check it off when done!`);
         render();
         const again = document.getElementById('customWorkoutInput');
         if (again) again.focus();
       };
       document.getElementById('customWorkoutAddBtn').addEventListener('click', addCustomWorkout);
       cwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomWorkout(); } });
-      document.querySelectorAll('.custom-toggle').forEach(btn => {
+
+      document.querySelectorAll('[data-workout-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
           const today = getTodayData();
-          const w = today.customWorkouts.find(x => x.id === btn.dataset.customToggle);
+          const w = today.workouts.find(x => x.id === btn.dataset.workoutToggle);
           if (!w) return;
           w.done = !w.done;
           saveState();
-          if (w.done) triggerCelebration(`${w.name} done · +${XP_CUSTOM} XP`);
+          if (w.done) triggerCelebration(`${w.name} done · +${XP_WORKOUT} XP`);
           render();
         });
       });
-      document.querySelectorAll('.custom-delete').forEach(btn => {
+      document.querySelectorAll('[data-workout-delete]').forEach(btn => {
         btn.addEventListener('click', () => {
           const today = getTodayData();
-          const w = today.customWorkouts.find(x => x.id === btn.dataset.customDelete);
-          today.customWorkouts = today.customWorkouts.filter(x => x.id !== btn.dataset.customDelete);
+          const w = today.workouts.find(x => x.id === btn.dataset.workoutDelete);
+          today.workouts = today.workouts.filter(x => x.id !== btn.dataset.workoutDelete);
           saveState();
           if (w) showToast(`Removed: ${w.name}`);
           render();
         });
       });
 
-      document.querySelectorAll('.habit-btn').forEach(btn => {
+      // To-dos
+      const todoInput = document.getElementById('todoInput');
+      const addTodo = () => {
+        const text = (todoInput.value || '').trim().slice(0, 60);
+        if (!text) { todoInput.focus(); return; }
+        const time = cleanTime(document.getElementById('todoTime').value);
+        const today = getTodayData();
+        const todo = { id: uid('td'), text, done: false, time, daily: todoDailyOn, notified: false, templateId: null };
+        if (todoDailyOn) {
+          const tpl = { id: uid('dt'), text, time };
+          state.dailyTodos.push(tpl);
+          todo.templateId = tpl.id;
+        }
+        today.todos.push(todo);
+        todoDailyOn = false;
+        saveState();
+        showToast(`Added: ${text}`);
+        render();
+      };
+      document.getElementById('todoAddBtn').addEventListener('click', addTodo);
+      todoInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addTodo(); } });
+      document.getElementById('todoDailyBtn').addEventListener('click', () => { todoDailyOn = !todoDailyOn; render(); const el = document.getElementById('todoInput'); if (el && todoInput.value) el.value = todoInput.value; });
+      document.querySelectorAll('[data-todo-toggle]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.habit;
           const today = getTodayData();
-          today.habits[id] = !today.habits[id];
+          const t = today.todos.find(x => x.id === btn.dataset.todoToggle);
+          if (!t) return;
+          t.done = !t.done;
           saveState();
-          if (today.habits[id]) {
-            const meta = HABIT_DEFS.find(h => h.id === id);
-            triggerCelebration(`${meta.label} done · +${XP_HABIT[id]} XP`);
-          }
+          if (t.done) triggerCelebration(`${t.text} done · +${XP_TODO} XP`);
           render();
         });
       });
+      document.querySelectorAll('[data-todo-delete]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const today = getTodayData();
+          const t = today.todos.find(x => x.id === btn.dataset.todoDelete);
+          today.todos = today.todos.filter(x => x.id !== btn.dataset.todoDelete);
+          if (t && t.templateId) state.dailyTodos = state.dailyTodos.filter(x => x.id !== t.templateId);
+          saveState();
+          if (t) showToast(`Removed: ${t.text}`);
+          render();
+        });
+      });
+
+      // Reminder times on planned items
+      document.querySelectorAll('.plan-time').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const today = getTodayData();
+          const kind = inp.dataset.timeKind;
+          const val = cleanTime(inp.value);
+          let passed = false;
+          if (val) {
+            const [hh, mm] = val.split(':').map(Number);
+            const due = new Date(); due.setHours(hh, mm, 0, 0);
+            passed = due <= new Date();
+          }
+          if (kind === 'jog') { today.jogTime = val; today.jogNotified = passed; }
+          if (kind === 'workout') { const w = today.workouts.find(x => x.id === inp.dataset.timeId); if (w) { w.time = val; w.notified = passed; } }
+          if (kind === 'todo') {
+            const t = today.todos.find(x => x.id === inp.dataset.timeId);
+            if (t) { t.time = val; t.notified = passed; if (t.templateId) { const tpl = state.dailyTodos.find(x => x.id === t.templateId); if (tpl) tpl.time = val; } }
+          }
+          saveState();
+          showToast(val ? `Reminder set for ${formatTime(val)}` : 'Reminder time cleared');
+          render();
+        });
+      });
+
+      // Due today reminders
+      document.querySelectorAll('.today-rem-toggle').forEach(btn => {
+        btn.addEventListener('click', () => toggleReminderDone(btn.dataset.todayRem));
+      });
+    }
+
+    function toggleReminderDone(ref) {
+      const { r } = findReminder(ref);
+      if (!r) return;
+      r.done = !r.done;
+      if (r.done) {
+        r.doneAt = getDateKey(0);
+        if (!state.reminderXp[r.id]) state.reminderXp[r.id] = getDateKey(0);
+        saveState();
+        triggerCelebration(`Done: ${r.text} · +${XP_REMINDER} XP`);
+      } else {
+        r.doneAt = null;
+        saveState();
+      }
+      render();
     }
 
     // =========================================================================
@@ -910,9 +1167,9 @@
         if (k > todayKey) return;
         const d = state.days[k];
         if (d) {
-          if (d.jogKm) km += Number(d.jogKm);
-          workouts += (Array.isArray(d.workouts) ? d.workouts.length : 0) + (Array.isArray(d.customWorkouts) ? d.customWorkouts.filter(w => w.done).length : 0);
-          const c = getDayCompletion(d);
+          if (d.jogKm && d.jogDone) km += Number(d.jogKm);
+          workouts += (Array.isArray(d.workouts) ? d.workouts : []).filter(w => w.done).length;
+          const c = getDayCompletion(d, k);
           goals += c.done;
           if (c.done > 0) activeDays++;
           xp += dayXp(d);
@@ -939,7 +1196,7 @@
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tcyanbright">Your Rank</p>
-              <h2 class="text-xl font-black text-white truncate">Level ${rank.level} — ${rank.name}</h2>
+              <h2 class="text-xl font-black text-white truncate">Level ${rank.level} · ${rank.name}</h2>
             </div>
             <div class="px-3 py-1.5 rounded-2xl bg-[#111e2e] border border-tcyan/40 text-right shrink-0">
               <p class="text-sm font-mono font-black text-tcyanbright">${xp} XP</p>
@@ -994,13 +1251,14 @@
       if (summaryRange === 'day') {
         const today = getTodayData();
         const todayKey = getDateKey(0);
-        const customs = today.customWorkouts;
-        const habitsDone = HABIT_DEFS.filter(h => today.habits[h.id]).length;
+        const wDone = today.workouts.filter(w => w.done).length;
+        const todos = today.todos;
+        const todosDone = todos.filter(t => t.done).length;
         const remindersDone = Object.values(state.reminderXp).filter(v => v === todayKey).length;
         const rows = [
-          { label: 'Jog', value: today.jogKm ? `${today.jogKm} km` : 'Not yet', pct: today.jogKm ? 100 : 0 },
-          { label: 'Workouts', value: `${today.workouts.length + customs.filter(w => w.done).length} done`, pct: (today.workouts.length || customs.some(w => w.done)) ? 100 : 0 },
-          { label: 'Habits', value: `${habitsDone}/3`, pct: Math.round((habitsDone / 3) * 100) },
+          { label: 'Jog', value: today.jogKm ? (today.jogDone ? `${today.jogKm} km` : `${today.jogKm} km planned`) : 'Not planned', pct: today.jogKm && today.jogDone ? 100 : 0 },
+          { label: 'Workouts', value: `${wDone}/${today.workouts.length} done`, pct: today.workouts.length ? Math.round((wDone / today.workouts.length) * 100) : 0 },
+          { label: 'To-Do List', value: `${todosDone}/${todos.length} done`, pct: todos.length ? Math.round((todosDone / todos.length) * 100) : 0 },
           { label: 'Reminders Done', value: `${remindersDone}`, pct: remindersDone ? 100 : 0 },
         ];
         return `
@@ -1030,7 +1288,7 @@
       if (summaryRange === 'week') {
         const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         bars = rangeKeys('week').map((key, i) => {
-          const comp = getDayCompletion(state.days[key]);
+          const comp = getDayCompletion(state.days[key], key);
           return { label: labels[i], pct: state.days[key] ? comp.pct : 0, top: state.days[key] && comp.pct ? `${comp.pct}%` : '-', isToday: key === getDateKey(0) };
         });
       } else {
@@ -1040,8 +1298,8 @@
           const d = state.days[k];
           if (!d) return;
           const wi = monthWeekIndex(parseKey(k).getDate());
-          weeks[wi].goals += getDayCompletion(d).done;
-          weeks[wi].km += Number(d.jogKm) || 0;
+          weeks[wi].goals += getDayCompletion(d, k).done;
+          weeks[wi].km += (d.jogKm && d.jogDone) ? Number(d.jogKm) : 0;
         });
         const maxGoals = Math.max(1, ...weeks.map(w => w.goals));
         const todayWeek = monthWeekIndex(new Date().getDate());
@@ -1208,21 +1466,7 @@
         });
       });
       document.querySelectorAll('.rem-toggle').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const { r } = findReminder(btn.dataset.remToggle);
-          if (!r) return;
-          r.done = !r.done;
-          if (r.done) {
-            r.doneAt = getDateKey(0);
-            if (!state.reminderXp[r.id]) state.reminderXp[r.id] = getDateKey(0);
-            saveState();
-            triggerCelebration(`Done: ${r.text} · +${XP_REMINDER} XP`);
-          } else {
-            r.doneAt = null;
-            saveState();
-          }
-          render();
-        });
+        btn.addEventListener('click', () => toggleReminderDone(btn.dataset.remToggle));
       });
       document.querySelectorAll('.rem-delete').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1262,10 +1506,30 @@
           }
         });
       });
+      // Planned jog, workouts, and to-dos with a reminder time today
+      const todayPlan = state.days[getDateKey(0)];
+      const timed = [];
+      if (todayPlan) {
+        if (todayPlan.jogKm) timed.push({ ref: todayPlan, jog: true, label: `${todayPlan.jogKm}K Jog`, done: todayPlan.jogDone });
+        (todayPlan.workouts || []).forEach(w => timed.push({ ref: w, label: w.name, done: w.done }));
+        (todayPlan.todos || []).forEach(t => timed.push({ ref: t, label: t.text, done: t.done }));
+      }
+      timed.forEach(x => {
+        const it = x.ref;
+        const notified = x.jog ? it.jogNotified : it.notified;
+        const time = x.jog ? it.jogTime : it.time;
+        if (!time || notified || x.done) return;
+        const [hh, mm] = time.split(':').map(Number);
+        const due = new Date(); due.setHours(hh, mm, 0, 0);
+        if (due <= now) {
+          if (x.jog) it.jogNotified = true; else it.notified = true;
+          fired.push({ sec: null, r: { text: x.label, id: 'plan-' + (it.id || 'jog') } });
+        }
+      });
       if (!fired.length) return;
       saveState();
       fired.forEach(({ sec, r }) => {
-        showSystemNotification(`${sec.title.split(' • ')[0]} reminder`, r.text, 'alen-reminder-' + r.id);
+        showSystemNotification(sec ? `${sec.title.split(' • ')[0]} reminder` : "Today's plan reminder", r.text, 'alen-reminder-' + r.id);
       });
       const first = fired[0];
       showToast(fired.length === 1 ? `⏰ Reminder: ${first.r.text}` : `⏰ ${fired.length} reminders are due`);
@@ -1402,7 +1666,7 @@
       layer.classList.remove('hidden');
     }
 
-    const MODAL_IDS = ['remindersModal', 'streakInfoModal', 'birthdayModal'];
+    const MODAL_IDS = ['remindersModal', 'streakInfoModal', 'nameAppModal', 'birthdayModal'];
     let modalLockScrollY = 0;
     let modalLocked = false;
     let mainScrollY = 0;
@@ -1534,10 +1798,42 @@
     }, 30000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDueReminders(); });
 
+    // App name
+    function applyAppName() {
+      const name = (state.appName && state.appName.trim()) ? state.appName.trim() : DEFAULT_APP_NAME;
+      const h = document.getElementById('appNameTitle');
+      if (h) h.textContent = name;
+      document.title = name;
+    }
+    function openNameAppModal() {
+      const inp = document.getElementById('appNameInput');
+      inp.value = state.appName || DEFAULT_APP_NAME;
+      document.getElementById('nameAppModal').classList.remove('hidden');
+    }
+    function closeNameAppModal() { document.getElementById('nameAppModal').classList.add('hidden'); }
+    function finishNaming(name) {
+      state.appName = (name && name.trim()) ? name.trim().slice(0, 30) : DEFAULT_APP_NAME;
+      state.appNameSet = true;
+      saveState();
+      applyAppName();
+      closeNameAppModal();
+    }
+    function initAppName() {
+      applyAppName();
+      document.getElementById('appNameBtn').addEventListener('click', openNameAppModal);
+      document.getElementById('closeNameAppModal').addEventListener('click', () => { state.appNameSet = true; saveState(); closeNameAppModal(); });
+      document.getElementById('keepDefaultNameBtn').addEventListener('click', () => finishNaming(DEFAULT_APP_NAME));
+      document.getElementById('saveAppNameBtn').addEventListener('click', () => finishNaming(document.getElementById('appNameInput').value));
+      document.getElementById('appNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finishNaming(e.target.value); } });
+      document.getElementById('nameAppModal').addEventListener('click', (e) => { if (e.target.id === 'nameAppModal') { state.appNameSet = true; saveState(); closeNameAppModal(); } });
+      if (!state.appNameSet && !isBirthdayPreview()) openNameAppModal();
+    }
+
     function bootAlenApp() {
       initModalScrollLock();
       initNotifModal();
       initBirthday();
+      initAppName();
       render();
       checkDueReminders();
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

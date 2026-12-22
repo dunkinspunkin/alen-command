@@ -1,7 +1,7 @@
 {
-  "name": "Alen's Daily",
-  "short_name": "Alen's Daily",
-  "description": "Alen's daily tracker for jogs, workouts, daily habits, and reminders for Kayla, Mia, and Coby.",
+  "name": "Alen's Daily Routine",
+  "short_name": "Alen's Daily Routine",
+  "description": "Alen's daily routine planner for jogs, workouts, to-dos, and reminders for Kayla, Mia, and Coby.",
   "scope": "./",
   "start_url": "./",
   "display": "standalone",

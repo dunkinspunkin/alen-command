@@ -1,5 +1,5 @@
-// Service worker for "Alen's Daily": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-171000';
+// Service worker for "Alen's Daily Routine": seamless auto-updates + Web Push notifications.
+const SW_VERSION = 'v20261222-182500';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -66,7 +66,7 @@ self.addEventListener('push', (event) => {
       data = { body: event.data.text() };
     }
   }
-  const title = data.title || "Alen's Daily";
+  const title = data.title || "Alen's Daily Routine";
   const options = {
     body: data.body || '',
     icon: './icon-192.png',
