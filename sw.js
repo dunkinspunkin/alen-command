@@ -1,5 +1,5 @@
 // Service worker for "Alen, Tactical Hub": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-130000';
+const SW_VERSION = 'v20261222-133000';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
