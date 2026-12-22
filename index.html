@@ -421,6 +421,8 @@
     .cat-icon { width: 32px; height: 32px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #EEF3FC; border: 1px solid #E3EAF5; flex-shrink: 0; }
     .cat-icon img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
     .cat-icon svg { width: 18px; height: 18px; }
+    .cat-icon { color: #2F5FD0; }
+    html[data-theme="dark"] .cat-icon { color: #c4b5fd; }
     #appTitleText { cursor: pointer; }
     html[data-theme="dark"] body { background: #0b1226; }
     html[data-theme="dark"] .app-shell { background-color: #0b1226; }
@@ -1007,7 +1009,7 @@
           return {
             badge: 'Trainer Ready',
             badgeClass: 'bg-sage text-tealdark',
-            nudge: 'Ready for a great day, Alen? Log your meals and goals!',
+            nudge: 'Lets goooo, log your meals and goals for today.',
           };
         case 'happy':
           return {
@@ -3683,30 +3685,57 @@
     const XP_WORKOUT = 25;
     const XP_REMINDER = 15;
 
-    const PILLAR_SVG = {
-      work: '<svg viewBox="0 0 24 24" fill="none" stroke="#2F5FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>',
-      workout: '<svg viewBox="0 0 24 24" fill="none" stroke="#2F5FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
-      custom: '<svg viewBox="0 0 24 24" fill="none" stroke="#2F5FD0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+    const SMART_SVG = {
+      run: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="4.3" r="1.9" fill="currentColor" stroke="none"/><path d="M13.6 8.2l-2.4 3.3 3 2.1 1 4.9"/><path d="M13.6 8.2l3.1 1.6 2.3-1.3"/><path d="M11.2 11.5l-2.6 1.2-1.9 3.1"/><path d="M14.2 13.6l-3.3 2.3-1.4 4.4"/><path d="M2.5 8.5h4M1.5 11.5h3.6M3 14.5h2.6"/></svg>',
+      workout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
+      work: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg>',
+      grocery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5h18l-1.8 9.2a2 2 0 0 1-2 1.6H6.8a2 2 0 0 1-2-1.6z"/><path d="M8.5 9.5L12 3.5l3.5 6"/><path d="M8.5 13v4M12 13v4M15.5 13v4"/></svg>',
+      shopping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12.5H6z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg>',
+      food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10"/><path d="M4 3v6M10 3v6"/><path d="M17.5 3c-1.6 1.4-2.3 3.6-2.3 6 0 1.7.9 2.8 2.3 3v9"/></svg>',
+      family: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="5" r="2.2"/><path d="M2.5 20v-7a3 3 0 0 1 6 0v7"/><circle cx="18.5" cy="5" r="2.2"/><path d="M15.5 20v-7a3 3 0 0 1 6 0v7"/><circle cx="12" cy="10.5" r="1.7"/><path d="M9.8 20v-4.6a2.2 2.2 0 0 1 4.4 0V20"/></svg>',
+      default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.8 15l2.2 2.2 4.2-4.4"/></svg>',
     };
     const PILLAR_IMG = {
       kayla: './avatars/icon-kayla.png?v=13',
       mia: './avatars/icon-mia.png?v=10',
       coby: './avatars/icon-coby.png?v=10',
     };
+    function smartHas(t, words) {
+      return words.some(w => {
+        const esc = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return new RegExp('(^|[^a-z0-9])' + esc + '($|[^a-z0-9])', 'i').test(t);
+      });
+    }
+    const SMART_KAYLA = ['kayla', 'aan', 'wife', 'wifey', 'partner', 'spouse', 'fiance', 'fiancee', 'fiancée', 'girlfriend', 'gf', 'babe', 'honey', 'love', 'soulmate', 'better half', 'significant other', 'date night', 'dinner date', 'lunch date', 'coffee date', 'going out', 'go out', 'dinner out', 'eat out', 'out to eat', 'night out', 'movie night', 'romantic', 'anniversary', 'flowers', 'flower', 'bouquet', 'candlelight', 'restaurant', 'date'];
+    const SMART_MIA = ['mia', 'baby', 'daughter', 'toddler', 'pedia', 'kid'];
+    const SMART_COBY = ['coby', 'dog', 'puppy', 'pup', 'vet', 'groom'];
+    const SMART_RUN = ['run', 'running', 'jog', 'jogging', 'sprint', 'cardio', 'marathon', 'treadmill', '3k', '5k', '8k', '10k'];
+    const SMART_GYM = ['workout', 'gym', 'lift', 'weights', 'push', 'pull', 'leg', 'legs', 'upper', 'lower', 'core', 'abs', 'hiit', 'stretch', 'train', 'training', 'exercise'];
+    const SMART_WORK = ['work', 'client', 'meeting', 'report', 'ads', 'campaign', 'call', 'email', 'deadline', 'office', 'project', 'boss', 'team'];
+    const SMART_GROCERY = ['grocery', 'groceries', 'supermarket', 'market', 'palengke', 's&r', 'landers', 'milk', 'eggs', 'veggies', 'produce', 'pantry', 'restock'];
+    const SMART_SHOP = ['shopping', 'shop', 'buying', 'buy', 'ordering', 'order', 'purchase', 'mall', 'lazada', 'shopee', 'amazon', 'cart', 'gift', 'shoes', 'clothes', 'gear', 'checkout', 'store', 'delivery', 'parcel'];
+    const SMART_FOOD = ['eat', 'meal', 'lunch', 'breakfast', 'dinner', 'protein', 'prep', 'cook', 'snack'];
+    const SMART_FAMILY = ['family', 'parents', 'mom', 'dad', 'sister', 'brother', 'relatives', 'reunion', 'home'];
+    // Smart auto-matching icon for reminders and daily goals. Kayla is always checked first.
     function pillarOf(label) {
       const t = String(label || '').toLowerCase();
-      if (/kayla|wife|wifey|date|partner|spouse/.test(t)) return 'kayla';
-      if (/\bmia\b|kid|baby|daughter|pedia/.test(t)) return 'mia';
-      if (/coby|dog|vet|groom/.test(t)) return 'coby';
-      if (/work|client|meeting|ads|campaign|email|report|deep/.test(t)) return 'work';
-      if (/workout|gym|jog|run|push|pull|legs|train|cardio|stretch|steps|walk|protein|sleep/.test(t)) return 'workout';
-      return 'custom';
+      if (smartHas(t, SMART_KAYLA)) return 'kayla';
+      if (smartHas(t, SMART_MIA)) return 'mia';
+      if (smartHas(t, SMART_COBY)) return 'coby';
+      if (smartHas(t, SMART_RUN)) return 'run';
+      if (smartHas(t, SMART_GYM)) return 'gym';
+      if (smartHas(t, SMART_WORK)) return 'work';
+      if (smartHas(t, SMART_GROCERY)) return 'grocery';
+      if (smartHas(t, SMART_SHOP)) return 'shopping';
+      if (smartHas(t, SMART_FOOD)) return 'food';
+      if (smartHas(t, SMART_FAMILY)) return 'family';
+      return 'default';
     }
     function pillarIconHtml(labelOrPillar, size = 26, isPillar = false) {
-      const p = isPillar ? labelOrPillar : pillarOf(labelOrPillar);
+      let p = isPillar ? labelOrPillar : pillarOf(labelOrPillar);
       const inner = PILLAR_IMG[p]
         ? '<img src="' + PILLAR_IMG[p] + '" alt="" />'
-        : PILLAR_SVG[p] || PILLAR_SVG.custom;
+        : (p === 'workout' ? SMART_SVG.workout : SMART_SVG[p] || SMART_SVG.default);
       return '<span class="cat-icon" style="width:' + size + 'px;height:' + size + 'px;border-radius:' + Math.round(size * 0.34) + 'px">' + inner + '</span>';
     }
 
@@ -3718,14 +3747,21 @@
       xp += (Array.isArray(day.workouts) ? day.workouts : []).filter(w => w && w.done).length * XP_WORKOUT;
       return xp;
     }
+    // Unified reminders list. Old per-category buckets (work, workout, kayla, mia, coby) are merged in once.
     function ensureLifeReminders() {
-      if (!state.lifeReminders || typeof state.lifeReminders !== 'object') state.lifeReminders = {};
-      ['work', 'workout', 'kayla', 'mia', 'coby'].forEach(k => { if (!Array.isArray(state.lifeReminders[k])) state.lifeReminders[k] = []; });
-      return state.lifeReminders;
+      if (!state.lifeReminders || typeof state.lifeReminders !== 'object' || Array.isArray(state.lifeReminders)) state.lifeReminders = {};
+      const lr = state.lifeReminders;
+      if (!Array.isArray(lr.items)) lr.items = [];
+      ['work', 'workout', 'kayla', 'mia', 'coby'].forEach(k => {
+        if (Array.isArray(lr[k])) {
+          lr[k].forEach(r => { if (r && typeof r === 'object') lr.items.push({ ...r, fromCat: k }); });
+          delete lr[k];
+        }
+      });
+      return lr;
     }
     function allLifeReminders() {
-      const lr = ensureLifeReminders();
-      return [].concat(...['work', 'workout', 'kayla', 'mia', 'coby'].map(k => lr[k].map(r => ({ ...r, cat: k }))));
+      return ensureLifeReminders().items;
     }
     function computeXpAlen() {
       let xp = 0;
@@ -3799,17 +3835,10 @@
       if (el) el.textContent = computeStreakAlen();
     }
 
-    // ----- Reminders tab: Work, Workout, Kayla, Mia, Coby -----
-    const LIFE_SECTIONS = [
-      { id: 'work', title: 'Work', sub: 'Clients, deep work, deadlines', placeholder: 'e.g., Send client report' },
-      { id: 'workout', title: 'Workout', sub: 'Gym, jog, training', placeholder: 'e.g., Leg day at 6 PM' },
-      { id: 'kayla', title: 'Kayla', sub: 'Wife, dates, plans together', placeholder: 'e.g., Dinner date with Kayla' },
-      { id: 'mia', title: 'Mia', sub: 'Kid, playtime, checkups', placeholder: 'e.g., Pedia visit' },
-      { id: 'coby', title: 'Coby', sub: 'Dog, walks, vet', placeholder: 'e.g., Walk Coby at 7 PM' },
-    ];
+    // ----- Reminders tab: one unified smart-icon planner -----
     function lifeTimeLabel(r) {
       const parts = [];
-      if (r.date) {
+      if (r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
         const d = dateOfKey(r.date);
         parts.push(d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
       }
@@ -3820,78 +3849,88 @@
       }
       return parts.join(' · ');
     }
-    function renderLifeRow(r, cat) {
+    function renderLifeRow(r, done) {
       const when = lifeTimeLabel(r);
       return `
-              <div class="flex items-center gap-2 p-3 rounded-2xl border ${r.done ? 'bg-ball/20 border-ball' : 'bg-cream border-sage'}">
-                <button type="button" data-life-toggle="${cat}|${r.id}" aria-label="Toggle reminder" class="life-toggle tap-spring flex items-center gap-2.5 flex-1 min-w-0 text-left">
-                  <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-black ${r.done ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</span>
-                  <span class="min-w-0">
-                    <span class="block text-xs font-bold text-charcoal ${r.done ? 'line-through opacity-70' : ''}">${escapeHtml(r.text)}</span>
-                    ${when ? `<span class="block text-[10px] font-semibold text-charcoal/55">${when}</span>` : ''}
+              <div class="flex items-center gap-2 p-3 rounded-2xl border bg-cream border-sage">
+                <button type="button" data-life-toggle="${r.id}" aria-label="${done ? 'Undo reminder' : 'Complete reminder'}" class="life-toggle tap-spring flex items-center gap-2.5 flex-1 min-w-0 text-left">
+                  ${pillarIconHtml(r.text, 30)}
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-xs font-bold text-charcoal ${done ? 'line-through opacity-60' : ''}">${escapeHtml(r.text)}</span>
+                    ${when ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-sage text-tealdark text-[10px] font-extrabold">${when}</span>` : ''}
                   </span>
+                  <span class="w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-xs font-black ${done ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</span>
                 </button>
-                <button type="button" data-life-delete="${cat}|${r.id}" aria-label="Delete reminder" class="life-delete tap-spring shrink-0 w-7 h-7 rounded-full bg-white border border-sage text-charcoal/40 text-xs font-bold">✕</button>
+                <button type="button" data-life-delete="${r.id}" aria-label="Delete reminder" class="life-delete tap-spring shrink-0 w-7 h-7 rounded-full bg-white border border-sage text-charcoal/40 text-xs font-bold flex items-center justify-center">×</button>
               </div>`;
     }
     function renderAlenRemindersView() {
-      const lr = ensureLifeReminders();
       const all = allLifeReminders();
-      const open = all.filter(r => !r.done).length;
+      const active = all.filter(r => !r.done);
+      const done = all.filter(r => r.done);
       return `
         <section class="space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <div>
-              <h2 class="text-lg font-extrabold text-charcoal">Reminders</h2>
-              <p class="text-xs font-medium text-charcoal/60">${open} open · Work, Workout, Kayla, Mia, Coby</p>
-            </div>
-            <button id="openPushRemindersBtn" type="button" class="px-3 py-2 rounded-2xl bg-sage text-tealdark text-xs font-bold tap-spring">🔔 Alerts</button>
-          </div>
-          ${LIFE_SECTIONS.map(sec => {
-            const list = lr[sec.id];
-            const active = list.filter(r => !r.done);
-            const done = list.filter(r => r.done);
-            return `
-          <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                ${pillarIconHtml(sec.id, 32, true)}
-                <div>
-                  <h2 class="text-sm font-extrabold text-charcoal">${sec.title}</h2>
-                  <p class="text-[11px] font-medium text-charcoal/55">${sec.sub}</p>
-                </div>
+          <section id="remindersPlannerCard" class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold text-charcoal">Reminders</h2>
+                <p class="text-xs font-medium text-charcoal/60">${active.length} open</p>
               </div>
-              <span class="text-xs font-extrabold text-tealcourt">${list.length ? done.length + ' of ' + list.length : ''}</span>
+              <button id="openPushRemindersBtn" type="button" class="px-3 py-2 rounded-2xl bg-sage text-tealdark text-xs font-bold tap-spring">🔔 Alerts</button>
+            </div>
+            <div class="rounded-2xl bg-cream/90 border border-sage p-3 space-y-2">
+              <input type="text" maxlength="80" id="reminderTextInput" placeholder="e.g., Dinner date with Kayla, Walk Coby, Leg day..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+              <div class="flex items-end gap-2">
+                <label class="block flex-1 min-w-0">
+                  <span class="text-[9px] font-bold text-charcoal/50 block mb-0.5">Date (optional)</span>
+                  <input type="date" id="reminderDateInput" class="w-full min-w-0 px-2 py-1.5 rounded-xl border border-sage bg-white text-[11px] font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+                </label>
+                <label class="block flex-1 min-w-0">
+                  <span class="text-[9px] font-bold text-charcoal/50 block mb-0.5">Time (optional)</span>
+                  <input type="time" id="reminderTimeInput" class="w-full min-w-0 px-2 py-1.5 rounded-xl border border-sage bg-white text-[11px] font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+                </label>
+                <button type="button" id="reminderAddBtn" class="tap-spring shrink-0 px-3.5 py-2 rounded-xl bg-tealcourt text-white text-xs font-bold shadow-sm">Add</button>
+              </div>
+            </div>
+            <div class="space-y-2" id="remindersActiveList">
+              ${all.length === 0 ? `<p class="text-center text-[11px] font-semibold text-charcoal/50 py-2">No reminders yet. Add anything you want to remember.</p>` : ''}
+              ${all.length > 0 && active.length === 0 ? `<p class="text-center text-[11px] font-semibold text-charcoal/50 py-2">All caught up! Nothing open right now.</p>` : ''}
+              ${active.map(r => renderLifeRow(r, false)).join('')}
+            </div>
+          </section>
+          ${done.length ? `
+          <section id="remindersDoneCard" class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#22C55E]/15 text-[#15803D] text-[11px] font-extrabold">Done</span>
+                <span class="text-[11px] font-bold text-charcoal/55">${done.length} completed</span>
+              </div>
+              <button type="button" id="remindersClearDoneBtn" class="tap-spring px-2.5 py-1 rounded-full bg-cream border border-sage text-charcoal/60 text-[10px] font-extrabold">Clear all</button>
             </div>
             <div class="space-y-2">
-              ${list.length === 0 ? `<p class="text-[11px] font-semibold text-charcoal/45 px-1">No reminders yet.</p>` : ''}
-              ${active.map(r => renderLifeRow(r, sec.id)).join('')}
-              ${done.map(r => renderLifeRow(r, sec.id)).join('')}
+              ${done.map(r => renderLifeRow(r, true)).join('')}
             </div>
-            <div class="flex items-center gap-2">
-              <input type="text" maxlength="80" data-life-input="${sec.id}" placeholder="${sec.placeholder}" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-sage bg-cream text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
-              <button type="button" data-life-add="${sec.id}" class="life-add tap-spring shrink-0 px-3.5 py-2 rounded-xl bg-tealcourt text-white text-xs font-bold shadow-sm">Add</button>
-            </div>
-          </section>`;
-          }).join('')}
+          </section>` : ''}
         </section>`;
     }
     function bindAlenRemindersEvents() {
-      const lr = ensureLifeReminders();
-      const addFor = (cat) => {
-        const inp = document.querySelector(`[data-life-input="${cat}"]`);
-        const t = document.querySelector(`[data-life-time="${cat}"]`);
+      const items = allLifeReminders();
+      const addReminder = () => {
+        const inp = document.getElementById('reminderTextInput');
         const text = (inp && inp.value || '').trim();
         if (!text) { showToast('Type a reminder first'); return; }
-        lr[cat].push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: text.slice(0, 80), time: '', date: '', done: false });
+        const dEl = document.getElementById('reminderDateInput');
+        const tEl = document.getElementById('reminderTimeInput');
+        items.push({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text: text.slice(0, 80), date: dEl ? dEl.value || '' : '', time: tEl ? tEl.value || '' : '', done: false });
         saveState();
         render();
       };
-      document.querySelectorAll('[data-life-add]').forEach(b => b.addEventListener('click', () => addFor(b.dataset.lifeAdd)));
-      document.querySelectorAll('[data-life-input]').forEach(inp => inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addFor(inp.dataset.lifeInput); }));
-      document.querySelectorAll('[data-life-toggle]').forEach(b => b.addEventListener('click', () => {
-        const [cat, id] = b.dataset.lifeToggle.split('|');
-        const r = lr[cat].find(x => x.id === id);
+      const addBtn = document.getElementById('reminderAddBtn');
+      if (addBtn) addBtn.addEventListener('click', addReminder);
+      const inp = document.getElementById('reminderTextInput');
+      if (inp) inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') addReminder(); });
+      document.querySelectorAll('.life-toggle').forEach(b => b.addEventListener('click', () => {
+        const r = items.find(x => x.id === b.dataset.lifeToggle);
         if (!r) return;
         r.done = !r.done;
         if (r.done) { r.doneKey = getTodayKey(); triggerCelebration('Reminder done! +' + XP_REMINDER + ' XP'); }
@@ -3899,13 +3938,20 @@
         saveState();
         render();
       }));
-      document.querySelectorAll('[data-life-delete]').forEach(b => b.addEventListener('click', () => {
-        const [cat, id] = b.dataset.lifeDelete.split('|');
-        lr[cat] = lr[cat].filter(x => x.id !== id);
-        state.lifeReminders = lr;
+      document.querySelectorAll('.life-delete').forEach(b => b.addEventListener('click', () => {
+        const lr = ensureLifeReminders();
+        lr.items = lr.items.filter(x => x.id !== b.dataset.lifeDelete);
         saveState();
         render();
       }));
+      const clearBtn = document.getElementById('remindersClearDoneBtn');
+      if (clearBtn) clearBtn.addEventListener('click', () => {
+        const lr = ensureLifeReminders();
+        lr.items = lr.items.filter(x => !x.done);
+        saveState();
+        showToast('Cleared done reminders');
+        render();
+      });
       const alerts = document.getElementById('openPushRemindersBtn');
       if (alerts) alerts.addEventListener('click', () => openRemindersModal());
     }
