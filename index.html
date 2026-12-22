@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Alen, Deploy Log</title>
+  <title>Alen's Daily</title>
 
   <!-- iOS PWA Meta -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Deploy Log" />
+  <meta name="apple-mobile-web-app-title" content="Alen's Daily" />
   <meta name="theme-color" content="#090e17" />
-  <link rel="manifest" href="./manifest.webmanifest?v=7" />
+  <link rel="manifest" href="./manifest.webmanifest?v=11" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7" />
   <link rel="icon" type="image/png" href="./favicon.png?v=7" />
 
@@ -195,17 +195,22 @@
       animation: sparkleRise 0.9s ease-out forwards;
       z-index: 20;
     }
+
+    .mini-pixel-icon { width: 34px; height: 34px; image-rendering: pixelated; image-rendering: crisp-edges; object-fit: contain; }
+    input[type="date"], input[type="time"] { color-scheme: dark; }
+    input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.7; }
+    .seg-btn { transition: background-color .2s ease, color .2s ease; }
   </style>
 </head>
 <body>
   <div id="app" class="app-shell">
     <div id="birthdayConfettiLayer" class="hidden" aria-hidden="true"></div>
-    <!-- Compact Tactical Header -->
+    <!-- Header -->
     <header class="px-4 pt-4 pb-3 flex items-center justify-between bg-obsidian/90 backdrop-blur-md border-b border-slateborder/60 sticky top-0 z-20" style="padding-top: max(16px, var(--safe-top));">
       <div>
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-tcyanbright animate-pulse"></span>
-          <h1 class="text-lg font-black tracking-tight text-white uppercase">Deploy Log</h1>
+          <h1 class="text-lg font-black tracking-tight text-white">Alen's Daily</h1>
         </div>
         <p id="headerDate" class="text-[11px] font-mono text-slate-400">Loading...</p>
       </div>
@@ -217,12 +222,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0"></path>
           </svg>
           <span id="remindersDot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-tcyanbright ring-2 ring-obsidian"></span>
-        </button>
-
-        <!-- Weekly Streak Shield -->
-        <button id="shieldBtn" type="button" class="tap-spring flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold" title="Weekly Streak Shield">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.1 8.6 7.5 10 4.4-1.4 7.5-5.4 7.5-10v-6L12 2.5Z" fill="#334155" stroke="#94a3b8" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 6.5v10" stroke="#f43f5e" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <span id="shieldLabel">Shield</span>
         </button>
 
         <!-- Glowing Streak Counter -->
@@ -244,14 +243,15 @@
       <span>Happy Birthday, Alen! Tap to open your birthday card</span>
     </button>
 
+    
     <!-- Main Scrollable Viewport -->
     <main id="mainContent" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 pb-28 space-y-3.5">
       <!-- Dynamic tab content -->
     </main>
 
     <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slatecard border border-tcyan/50 text-cyan-100 text-xs font-bold px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-all duration-200 z-50 whitespace-nowrap">
-      Logged
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-slatecard border border-tcyan/50 text-cyan-100 text-xs font-bold px-4 py-2 rounded-full shadow-2xl opacity-0 pointer-events-none transition-all duration-200 z-50 whitespace-nowrap max-w-[92vw] overflow-hidden text-ellipsis">
+      Saved
     </div>
 
     <!-- Bottom 3-Tab Navigation -->
@@ -271,12 +271,11 @@
           </svg>
           <span>Summary</span>
         </button>
-        <button data-tab="vault" class="nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold gap-1">
+        <button data-tab="reminders" class="nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold gap-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <rect x="4" y="6" width="16" height="12" rx="2.5"></rect>
-            <path stroke-linecap="round" d="M8 10h8M8 14h5"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0"></path>
           </svg>
-          <span>Vault</span>
+          <span>Reminders</span>
         </button>
       </div>
     </nav>
@@ -301,7 +300,7 @@
           <h3 id="streakInfoTitle" class="text-lg font-extrabold text-white">🔥 Daily Streak</h3>
           <button id="closeStreakInfoModal" type="button" aria-label="Close" class="w-8 h-8 shrink-0 rounded-full bg-slatecard border border-slateborder text-slate-300 flex items-center justify-center font-bold tap-spring">✕</button>
         </div>
-        <p class="text-xs text-slate-400 leading-relaxed">Daily Streak — consecutive days with at least one logged objective. Use your weekly Streak Shield to protect it on busy days.</p>
+        <p class="text-xs text-slate-400 leading-relaxed">Your Daily Streak counts how many days in a row you completed at least one goal. Complete a goal every day to keep it growing.</p>
         <div class="flex items-center justify-between rounded-2xl bg-slatecard border border-slateborder px-3 py-2.5">
           <span class="text-[11px] font-bold text-slate-400">Current streak</span>
           <span id="streakInfoCount" class="text-xs font-extrabold text-tamber">0 days</span>
@@ -310,61 +309,41 @@
       </div>
     </div>
 
-    <!-- Streak Shield Modal -->
-    <div id="shieldModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
-      <div class="w-full max-w-[380px] rounded-3xl bg-slatehud border border-slateborder p-5 shadow-2xl space-y-3.5">
-        <div class="flex items-center justify-between gap-2">
-          <h3 id="shieldTitle" class="text-lg font-extrabold text-white">Streak Shield</h3>
-          <button id="closeShieldModal" type="button" aria-label="Close" class="w-8 h-8 shrink-0 rounded-full bg-slatecard border border-slateborder text-slate-300 flex items-center justify-center font-bold tap-spring">✕</button>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">You get 1 free Streak Shield each Monday to Sunday week. Use it on an exhausting day to keep your streak safe.</p>
-        <div class="flex items-center justify-between rounded-2xl bg-slatecard border border-slateborder px-3 py-2.5">
-          <span class="text-[11px] font-bold text-slate-400">This week</span>
-          <span id="shieldModalStatus" class="text-xs font-extrabold text-teal-300">Ready to Use</span>
-        </div>
-        <button id="shieldActionBtn" type="button" class="w-full py-3 rounded-2xl bg-tcyan text-obsidian font-extrabold text-sm tap-spring">Activate for Today</button>
-      </div>
-    </div>
-
-    <!-- Reminders Modal -->
-    <div id="remindersModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true">
+    <!-- Notification Settings Modal (bell) -->
+    <div id="remindersModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-3" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
       <div class="w-full max-w-[400px] max-h-[88dvh] overflow-y-auto no-scrollbar bg-slatehud border border-slateborder rounded-3xl p-5 shadow-2xl space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-lg font-extrabold text-white">Reminders</h3>
+          <h3 id="notifTitle" class="text-lg font-extrabold text-white">Notifications</h3>
           <button id="closeRemindersModal" type="button" aria-label="Close" class="w-8 h-8 shrink-0 rounded-full bg-slatecard border border-slateborder text-slate-300 flex items-center justify-center font-bold tap-spring">✕</button>
         </div>
-        <p class="text-xs text-slate-400">Daily reminders for your jog, gym, and family time.</p>
-        <div class="flex items-center justify-between rounded-2xl bg-slatecard border border-slateborder px-3 py-2">
-          <span class="text-[11px] font-bold text-slate-400">Status</span>
-          <span id="remindersStatusBadge" class="text-[11px] font-extrabold text-slate-400">Off</span>
+        <p class="text-xs text-slate-400 leading-relaxed">Get an alert when a scheduled reminder for Kayla, Mia, or Coby is due.</p>
+        <div class="flex items-center justify-between rounded-2xl bg-slatecard border border-slateborder px-3 py-2.5">
+          <span class="text-[11px] font-bold text-slate-400">Notifications</span>
+          <span id="notifStatusBadge" class="text-[11px] font-extrabold text-slate-400">Off</span>
         </div>
-        <button id="enableRemindersBtn" type="button" class="w-full py-3 rounded-2xl bg-tcyan text-obsidian font-extrabold text-sm tap-spring">Turn On Reminders</button>
-        <div id="remindersList" class="space-y-2"></div>
-        <div id="customReminderBox" class="rounded-2xl border border-dashed border-tcyan/40 bg-tcyan/5 p-3 space-y-2">
-          <p class="text-xs font-extrabold text-white">+ Add Custom Reminder</p>
-          <input id="customReminderLabel" type="text" maxlength="80" placeholder="Reminder message (e.g., Pick up Mia)" class="w-full px-3 py-2 rounded-xl border border-slateborder bg-obsidian text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
-          <div class="flex items-center gap-2">
-            <input id="customReminderTime" type="time" value="15:00" class="flex-1 min-w-0 px-2 py-2 rounded-xl border border-slateborder bg-obsidian text-xs font-bold text-white focus:outline-none focus:border-tcyan" style="color-scheme: dark;" />
-            <button id="addCustomReminderBtn" type="button" class="px-5 py-2 rounded-xl bg-tcyan text-obsidian font-extrabold text-xs tap-spring">Add</button>
-          </div>
+        <button id="enableNotifBtn" type="button" class="w-full py-3 rounded-2xl bg-tcyan text-obsidian font-extrabold text-sm tap-spring">Turn On Notifications</button>
+        <p id="notifMessage" class="hidden rounded-xl px-2.5 py-2 text-[11px] font-bold text-center"></p>
+        <div>
+          <p class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">Upcoming reminders</p>
+          <div id="upcomingList" class="space-y-2"></div>
         </div>
-        <button id="saveReminderTimesBtn" type="button" class="w-full py-3 rounded-2xl bg-slatecard border border-slateborder text-cyan-200 font-bold text-xs tap-spring">Save Times</button>
-        <p id="remindersMessage" class="hidden rounded-xl px-2.5 py-2 text-[11px] font-bold text-center"></p>
-        <button id="turnOffRemindersBtn" type="button" class="hidden w-full py-2.5 rounded-2xl bg-slatecard border border-trose/30 text-rose-300 font-bold text-xs tap-spring">Turn Off Reminders</button>
+        <button id="goToRemindersBtn" type="button" class="w-full py-2.5 rounded-2xl bg-slatecard border border-slateborder text-cyan-200 font-bold text-xs tap-spring">Open Reminders</button>
       </div>
     </div>
   </div>
 
   <script>
+
     // =========================================================================
-    // STATE & LOCAL STORAGE
+    // ALEN'S DAILY — STATE & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'alen_deploy_log_v1';
-    const XP_FITNESS = 35;
-    const XP_QUEST = 30;
-    const XP_DATE = 25;
+    const STORAGE_KEY = 'alen_daily_v1';
+    const OLD_STORAGE_KEY = 'alen_deploy_log_v1';
+    const XP_JOG = 35;
+    const XP_WORKOUT = 25;
     const XP_CUSTOM = 25;
-    const XP_PER_LEVEL = 250;
+    const XP_HABIT = { coby: 25, mia: 25, hydrate: 20 };
+    const XP_REMINDER = 15;
     const SPRITES = {
       neutral: './avatars/alen-neutral.webp?v=7',
       happy: './avatars/alen-happy.webp?v=7',
@@ -372,135 +351,178 @@
       proud: './avatars/alen-proud.webp?v=7',
     };
     const JOG_OPTIONS = [3, 5, 8, 10];
-    const GYM_OPTIONS = ['Push', 'Pull', 'Legs', 'Full Body', 'Active Rest'];
-    const QUEST_DEFS = [
-      { id: 'coby', label: 'Walk Coby', sub: 'Morning or evening loop', icon: `<img src="./avatars/icon-coby.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
-      { id: 'mia', label: 'Mia Time', sub: 'Unplugged dad minutes', icon: `<img src="./avatars/icon-mia.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
-      { id: 'kayla', label: 'Kayla Check-in', sub: 'Intentional moment / text', icon: `<img src="./avatars/icon-kayla.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
+    const WORKOUT_OPTIONS = ['Upper Body', 'Lower Body', 'Full Body', 'Core', 'Cardio', 'Stretching'];
+    const OLD_SPLIT_MAP = { 'Push': 'Upper Body', 'Pull': 'Upper Body', 'Legs': 'Lower Body', 'Full Body': 'Full Body', 'Active Rest': 'Stretching' };
+    const WATER_ICON = `<svg class="w-7 h-7" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c3.4 4.2 6.2 7.6 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 10.4 8.6 7 12 2.8Z" fill="#06B6D4" stroke="#22D3EE" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 14.2a3 3 0 0 0 2.2 3" stroke="#CFFAFE" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>`;
+    const HABIT_DEFS = [
+      { id: 'coby', label: 'Walk Coby', sub: 'Morning or evening walk', icon: `<img src="./avatars/icon-coby.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
+      { id: 'mia', label: 'Mia Time', sub: 'Quality time with Mia', icon: `<img src="./avatars/icon-mia.png?v=10" alt="" class="quest-pixel-icon" draggable="false" />` },
+      { id: 'hydrate', label: 'Hydrate', sub: 'Hit your daily water goal', icon: WATER_ICON },
+    ];
+    const REMINDER_SECTIONS = [
+      { id: 'kayla', title: 'Kayla • Date Plans', icon: './avatars/icon-kayla.png?v=10', placeholder: 'e.g. Dinner date at BGC...', empty: 'No date plans yet. Add one and set a date and time to get reminded.' },
+      { id: 'mia', title: 'Mia • Baby Reminders', icon: './avatars/icon-mia.png?v=10', placeholder: 'e.g. Pedia visit, diapers...', empty: 'No baby reminders yet. Add one and set a date and time to get reminded.' },
+      { id: 'coby', title: 'Coby • Dog Reminders', icon: './avatars/icon-coby.png?v=10', placeholder: 'e.g. Vet checkup, grooming...', empty: 'No dog reminders yet. Add one and set a date and time to get reminded.' },
+    ];
+    const RANKS = [
+      { level: 1, name: 'Noob', min: 0 },
+      { level: 2, name: 'Rookie', min: 200 },
+      { level: 3, name: 'Regular', min: 500 },
+      { level: 4, name: 'Grinder', min: 1000 },
+      { level: 5, name: 'Beast', min: 1800 },
+      { level: 6, name: 'Legend', min: 3000 },
     ];
 
     function dateKeyOf(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
-
     function getDateKey(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
       return dateKeyOf(d);
     }
-
     function parseKey(k) {
       const [y, m, d] = k.split('-').map(Number);
       return new Date(y, m - 1, d);
     }
-
-    function mondayKeyOf(d) {
-      const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      const dow = x.getDay();
-      x.setDate(x.getDate() + (dow === 0 ? -6 : 1 - dow));
-      return dateKeyOf(x);
+    function escapeHtml(v) {
+      return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
-    function daysBetween(fromKey, toKey) {
-      return Math.round((parseKey(toKey) - parseKey(fromKey)) / 86400000);
-    }
+    function uid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1000); }
 
     function emptyDay() {
       return {
-        jogKm: null,       // 3, 5, 8, 10 or null
-        gymSplit: null,    // string or null
-        quests: { coby: false, mia: false, kayla: false },
-        shieldUsed: false,
-        dateLogged: false, // date-night XP bonus granted on this day
-        customWorkouts: [], // [{ id, name, done }] custom workout goals for this day
+        jogKm: null,
+        workouts: [],          // multi-select from WORKOUT_OPTIONS
+        customWorkouts: [],    // [{ id, name, done }]
+        habits: { coby: false, mia: false, hydrate: false },
       };
     }
-
-    // Fresh install: honest empty state, nothing pre-filled.
     function defaultState() {
       return {
         days: {},
-        shieldWeek: null,    // Monday key of the week the Streak Shield was used
-        lastDateNight: null, // YYYY-MM-DD or null
-        dateIdeas: [],
-        quickNotes: [],
+        reminders: { kayla: [], mia: [], coby: [] },
+        reminderXp: {},        // reminderId -> dateKey when +15 XP was earned
       };
     }
-
-    function normalizeDay(d) {
+    function cleanKm(v) {
+      const km = Number(v);
+      return Number.isFinite(km) && km > 0 && km <= 200 ? Math.round(km * 10) / 10 : null;
+    }
+    function normalizeDay(d, fromOld) {
       const base = emptyDay();
       if (!d || typeof d !== 'object') return base;
-      const km = Number(d.jogKm);
-      base.jogKm = Number.isFinite(km) && km > 0 && km <= 200 ? Math.round(km * 10) / 10 : null;
-      base.gymSplit = GYM_OPTIONS.includes(d.gymSplit) ? d.gymSplit : null;
-      ['coby', 'mia', 'kayla'].forEach(q => { base.quests[q] = !!(d.quests && d.quests[q]); });
-      base.shieldUsed = !!d.shieldUsed;
-      base.dateLogged = !!d.dateLogged;
+      base.jogKm = cleanKm(d.jogKm);
+      let ws = Array.isArray(d.workouts) ? d.workouts : [];
+      if (fromOld && typeof d.gymSplit === 'string' && OLD_SPLIT_MAP[d.gymSplit]) ws = ws.concat([OLD_SPLIT_MAP[d.gymSplit]]);
+      base.workouts = WORKOUT_OPTIONS.filter(w => ws.includes(w));
       base.customWorkouts = (Array.isArray(d.customWorkouts) ? d.customWorkouts : [])
         .filter(w => w && typeof w.name === 'string' && w.name.trim())
-        .slice(0, 20)
-        .map((w, i) => ({ id: String(w.id || `cw${i}`), name: w.name.trim().slice(0, 40), done: !!w.done }));
+        .slice(0, 30)
+        .map(w => ({ id: String(w.id || uid('cw')), name: w.name.trim().slice(0, 40), done: !!w.done }));
+      ['coby', 'mia', 'hydrate'].forEach(h => {
+        base.habits[h] = fromOld ? !!(d.quests && d.quests[h]) : !!(d.habits && d.habits[h]);
+      });
       return base;
     }
-
+    function normalizeReminder(r) {
+      if (!r || typeof r !== 'object' || typeof r.text !== 'string' || !r.text.trim()) return null;
+      return {
+        id: String(r.id || uid('rm')),
+        text: r.text.trim().slice(0, 80),
+        date: (typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) ? r.date : '',
+        time: (typeof r.time === 'string' && /^\d{2}:\d{2}$/.test(r.time)) ? r.time : '',
+        done: !!r.done,
+        doneAt: typeof r.doneAt === 'string' ? r.doneAt : null,
+        notified: !!r.notified,
+        createdAt: typeof r.createdAt === 'string' ? r.createdAt : null,
+      };
+    }
     function loadState() {
       const st = defaultState();
+      let loaded = false;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const p = JSON.parse(raw) || {};
+          loaded = true;
           if (p.days && typeof p.days === 'object') {
-            Object.keys(p.days).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) st.days[k] = normalizeDay(p.days[k]); });
+            Object.keys(p.days).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) st.days[k] = normalizeDay(p.days[k], false); });
           }
-          st.shieldWeek = typeof p.shieldWeek === 'string' ? p.shieldWeek : null;
-          st.lastDateNight = (typeof p.lastDateNight === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.lastDateNight)) ? p.lastDateNight : null;
-          st.dateIdeas = (Array.isArray(p.dateIdeas) ? p.dateIdeas : []).filter(x => x && typeof x.text === 'string').map(x => ({ id: String(x.id), text: x.text.slice(0, 140) }));
-          st.quickNotes = (Array.isArray(p.quickNotes) ? p.quickNotes : []).filter(x => x && typeof x.text === 'string').map(x => ({ id: String(x.id), text: x.text.slice(0, 140), done: !!x.done }));
+          ['kayla', 'mia', 'coby'].forEach(s => {
+            const arr = p.reminders && Array.isArray(p.reminders[s]) ? p.reminders[s] : [];
+            st.reminders[s] = arr.map(normalizeReminder).filter(Boolean);
+          });
+          if (p.reminderXp && typeof p.reminderXp === 'object') {
+            Object.keys(p.reminderXp).forEach(id => { if (/^\d{4}-\d{2}-\d{2}$/.test(p.reminderXp[id])) st.reminderXp[id] = p.reminderXp[id]; });
+          }
         }
       } catch (e) {}
+      if (!loaded) {
+        // One-time migration from the previous version: keep jogs, workouts, custom workouts, Coby walks and Mia time only.
+        try {
+          const oldRaw = localStorage.getItem(OLD_STORAGE_KEY);
+          if (oldRaw) {
+            const o = JSON.parse(oldRaw) || {};
+            if (o.days && typeof o.days === 'object') {
+              Object.keys(o.days).forEach(k => {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+                const day = normalizeDay(o.days[k], true);
+                if (day.jogKm || day.workouts.length || day.customWorkouts.length || day.habits.coby || day.habits.mia) st.days[k] = day;
+              });
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+          }
+        } catch (e) {}
+      }
       return st;
     }
 
     let state = loadState();
     let activeTab = 'today';
-        let toastTimer = null;
+    let summaryRange = 'week';
+    let toastTimer = null;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
-
     function getTodayData() {
       const k = getDateKey(0);
       if (!state.days[k]) state.days[k] = emptyDay();
-      return state.days[k];
+      const d = state.days[k];
+      if (!Array.isArray(d.workouts)) d.workouts = [];
+      if (!Array.isArray(d.customWorkouts)) d.customWorkouts = [];
+      if (!d.habits) d.habits = { coby: false, mia: false, hydrate: false };
+      return d;
     }
 
-    function getCustomWorkouts(day) {
-      return day && Array.isArray(day.customWorkouts) ? day.customWorkouts : [];
-    }
-
+    // Today's goals: Daily Jog, Workouts (done when at least one workout is picked),
+    // each custom workout added for the day, and the 3 daily habits.
     function getDayCompletion(day) {
       if (!day) return { done: 0, total: 5, pct: 0 };
       let done = 0;
       if (day.jogKm) done++;
-      if (day.gymSplit) done++;
-      if (day.quests?.coby) done++;
-      if (day.quests?.mia) done++;
-      if (day.quests?.kayla) done++;
-      const customs = getCustomWorkouts(day);
+      if (Array.isArray(day.workouts) && day.workouts.length) done++;
+      const customs = Array.isArray(day.customWorkouts) ? day.customWorkouts : [];
       done += customs.filter(w => w.done).length;
+      ['coby', 'mia', 'hydrate'].forEach(h => { if (day.habits && day.habits[h]) done++; });
       const total = 5 + customs.length;
-      const pct = Math.round((done / total) * 100);
-      return { done, total, pct };
+      return { done, total, pct: Math.round((done / total) * 100) };
     }
-
+    function dayXp(day) {
+      if (!day) return 0;
+      let xp = 0;
+      if (day.jogKm) xp += XP_JOG;
+      xp += (Array.isArray(day.workouts) ? day.workouts.length : 0) * XP_WORKOUT;
+      (Array.isArray(day.customWorkouts) ? day.customWorkouts : []).forEach(w => { if (w.done) xp += XP_CUSTOM; });
+      ['coby', 'mia', 'hydrate'].forEach(h => { if (day.habits && day.habits[h]) xp += XP_HABIT[h]; });
+      return xp;
+    }
     function isDayActive(d) {
-      return !!d && (getDayCompletion(d).done > 0 || d.shieldUsed);
+      return !!d && getDayCompletion(d).done > 0;
     }
-
     function computeStreak() {
       let streak = 0;
-      // Start from today if active or shielded, otherwise check yesterday
       const todayActive = isDayActive(state.days[getDateKey(0)]);
       let offset = todayActive ? 0 : -1;
       for (let i = 0; i < 3660; i++) {
@@ -509,61 +531,40 @@
       }
       return streak;
     }
-
-    function computeTotals() {
-      let totalKm = 0;
-      let gymSessions = 0;
+    function computeXp() {
       let xp = 0;
-      Object.values(state.days).forEach(d => {
-        if (d.jogKm) { totalKm += Number(d.jogKm); xp += XP_FITNESS; }
-        if (d.gymSplit) { gymSessions += 1; xp += XP_FITNESS; }
-        ['coby', 'mia', 'kayla'].forEach(q => { if (d.quests && d.quests[q]) xp += XP_QUEST; });
-        if (d.dateLogged) xp += XP_DATE;
-        getCustomWorkouts(d).forEach(w => { if (w.done) xp += XP_CUSTOM; });
-      });
-      const level = Math.floor(xp / XP_PER_LEVEL) + 1;
-      const xpInLevel = xp % XP_PER_LEVEL;
-      const levelPct = Math.round((xpInLevel / XP_PER_LEVEL) * 100);
-      return { totalKm, gymSessions, xp, level, xpInLevel, nextXp: XP_PER_LEVEL - xpInLevel, levelPct };
+      Object.values(state.days).forEach(d => { xp += dayXp(d); });
+      xp += Object.keys(state.reminderXp).length * XP_REMINDER;
+      return xp;
+    }
+    function getRankInfo(xp) {
+      let idx = 0;
+      RANKS.forEach((r, i) => { if (xp >= r.min) idx = i; });
+      const cur = RANKS[idx];
+      const next = RANKS[idx + 1] || null;
+      const span = next ? next.min - cur.min : 0;
+      const pct = next ? Math.min(100, Math.round(((xp - cur.min) / span) * 100)) : 100;
+      return { level: cur.level, name: cur.name, next, pct, into: xp - cur.min, span };
     }
 
-    function shieldStatus() {
-      const today = getTodayData();
-      if (today.shieldUsed) return 'active';
-      if (state.shieldWeek === mondayKeyOf(new Date())) return 'used';
-      return 'ready';
-    }
-
-    function shieldStatusLabel() {
-      const st = shieldStatus();
-      return st === 'active' ? 'Active Today' : st === 'ready' ? 'Ready to Use' : 'Used (Resets Mon)';
-    }
-
-    function escapeHtml(v) {
-      return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-
-    // Yesterday counts as missed only if Alen had started logging before yesterday.
     function yesterdayMissed() {
       const yKey = getDateKey(-1);
       if (isDayActive(state.days[yKey])) return false;
-      return Object.keys(state.days).some(k => k < yKey && (isDayActive(state.days[k]) || state.days[k].dateLogged));
+      return Object.keys(state.days).some(k => k < yKey && isDayActive(state.days[k]));
     }
-
     function getAvatarState() {
-      const { done } = getDayCompletion(getTodayData());
+      const { done, pct } = getDayCompletion(getTodayData());
       if (done === 0) return yesterdayMissed() ? 'sad' : 'neutral';
-      if (done <= 2) return 'neutral';
-      if (done <= 4) return 'happy';
-      return 'proud';
+      if (pct >= 100) return 'proud';
+      if (pct >= 50) return 'happy';
+      return 'neutral';
     }
-
     function getStatusMeta() {
-      const { done } = getDayCompletion(getTodayData());
-      if (done === 0) return { badge: 'STANDBY', cls: 'bg-trose/20 text-rose-300 border-trose/40', line: 'Log your first objective to deploy.' };
-      if (done <= 2) return { badge: 'DEPLOYED', cls: 'bg-slateborder/60 text-cyan-200 border-tcyan/40', line: 'Momentum built. Keep pushing.' };
-      if (done <= 4) return { badge: 'LOCKED IN', cls: 'bg-tcyan/20 text-tcyanbright border-tcyan/50', line: 'Locked in. Strong day.' };
-      return { badge: 'ALL CLEAR', cls: 'bg-tamber/20 text-amber-300 border-tamber/50', line: 'All objectives cleared.' };
+      const { done, pct } = getDayCompletion(getTodayData());
+      if (done === 0 || pct === 0) return { badge: 'READY', cls: 'bg-slateborder/60 text-slate-200 border-slateborder', line: 'Log your first goal for today.' };
+      if (pct >= 100) return { badge: 'DONE', cls: 'bg-temerald/20 text-emerald-300 border-temerald/50', line: 'All goals completed for today!' };
+      if (pct >= 50) return { badge: 'ON TRACK', cls: 'bg-tcyan/20 text-tcyanbright border-tcyan/50', line: 'More than halfway there.' };
+      return { badge: 'STARTED', cls: 'bg-tamber/15 text-amber-300 border-tamber/40', line: 'Good start—keep going.' };
     }
 
     function showToast(msg) {
@@ -575,14 +576,12 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100');
         el.classList.add('opacity-0');
-      }, 1800);
+      }, 2200);
     }
-
     function triggerCelebration(msg) {
       showToast(msg);
       spawnSparkles();
     }
-
     function spawnSparkles() {
       const box = document.getElementById('avatarBox');
       if (!box) return;
@@ -604,31 +603,11 @@
     }
 
     // =========================================================================
-    // RENDERING
+    // HEADER
     // =========================================================================
     function updateHeader() {
-      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', {
-        weekday: 'short', month: 'short', day: 'numeric'
-      });
-
-      const streak = computeStreak();
-      document.getElementById('streakCount').textContent = streak;
-
-      const shieldBtn = document.getElementById('shieldBtn');
-      const shieldLabel = document.getElementById('shieldLabel');
-      const shieldNow = shieldStatus();
-
-      if (shieldNow === 'active') {
-        shieldBtn.className = 'tap-spring flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-temerald/15 border-temerald/60 text-emerald-300';
-        shieldLabel.textContent = 'Active';
-      } else if (shieldNow === 'ready') {
-        shieldBtn.className = 'tap-spring flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-slatecard border-slateborder text-slate-300';
-        shieldLabel.textContent = 'Shield';
-      } else {
-        shieldBtn.className = 'tap-spring flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-slatehud border-slateborder/50 text-slate-500';
-        shieldLabel.textContent = 'Used';
-      }
-
+      document.getElementById('headerDate').textContent = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      document.getElementById('streakCount').textContent = computeStreak();
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === activeTab;
         const base = 'nav-btn tap-spring flex flex-col items-center justify-center py-2 rounded-2xl text-xs font-bold gap-1 ';
@@ -636,8 +615,8 @@
         else if (btn.dataset.tab === 'summary') btn.className = base + 'text-tamber bg-tamber/10 border border-tamber/70';
         else btn.className = base + 'text-tcyanbright bg-tcyan/15 border border-tcyan/30';
       });
+      updateNotifDot();
     }
-
     function render() {
       updateHeader();
       updateChristmasGreeting();
@@ -648,25 +627,33 @@
         bindTodayEvents();
       } else if (activeTab === 'summary') {
         main.innerHTML = renderSummary();
+        bindSummaryEvents();
       } else {
-        main.innerHTML = renderVault();
-        bindVaultEvents();
+        main.innerHTML = renderReminders();
+        bindReminderEvents();
       }
       main.scrollTop = keep;
     }
 
+    // =========================================================================
+    // TODAY
+    // =========================================================================
     function renderToday() {
       const today = getTodayData();
       const { done, total, pct } = getDayCompletion(today);
-      const totals = computeTotals();
+      const xp = computeXp();
+      const rank = getRankInfo(xp);
       const sprite = SPRITES[getAvatarState()];
       const meta = getStatusMeta();
-      const milestones = [25, 50, 75, 100];
-      const customs = getCustomWorkouts(today);
+      const customs = today.customWorkouts;
       const customJog = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
+      const workoutsPicked = today.workouts.length;
+      const habitsDone = HABIT_DEFS.filter(h => today.habits[h.id]).length;
+      const fitnessLogged = (today.jogKm ? 1 : 0) + (workoutsPicked ? 1 : 0) + customs.filter(w => w.done).length;
+      const fitnessTotal = 2 + customs.length;
 
       return `
-        <!-- Operator Status & Progress Card (Compact Above-the-Fold) -->
+        <!-- Status card -->
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 hud-grid relative overflow-hidden">
           <div class="flex items-center gap-3.5">
             <div id="avatarBox" class="avatar-frame relative shrink-0 flex items-center justify-center overflow-hidden">
@@ -674,49 +661,41 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${meta.cls}">
-                  ${meta.badge}
-                </span>
-                <span class="text-[11px] font-mono font-bold text-tcyanbright">LV.${totals.level}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold border ${meta.cls}">${meta.badge}</span>
+                <span class="text-[11px] font-mono font-bold text-tcyanbright">LV.${rank.level} • ${rank.name}</span>
               </div>
               <p class="text-[13px] font-bold text-white leading-snug">${meta.line}</p>
-              <p class="text-[11px] font-mono text-slate-400 mt-1">${done}/${total} missions • ${totals.xp} XP</p>
+              <p class="text-[11px] font-mono text-slate-400 mt-1">${done}/${total} goals • ${xp} XP</p>
             </div>
           </div>
-
-          <!-- 25/50/75/100% Daily Mission Bar -->
           <div class="mt-3.5 pt-2.5 border-t border-slateborder/60">
             <div class="flex items-center justify-between mb-1.5">
-              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Daily Mission</span>
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">Today's Progress</span>
               <span class="text-xs font-mono font-extrabold text-tcyanbright">${pct}%</span>
             </div>
             <div class="relative h-3 bg-slatecard rounded-full overflow-hidden border border-slateborder">
               <div class="bar-fill h-full rounded-full bg-gradient-to-r from-tteal to-tcyanbright" style="width:${pct}%"></div>
             </div>
             <div class="flex justify-between mt-1.5 px-0.5">
-              ${milestones.map(m => `
-                <span class="text-[10px] font-mono font-bold ${pct >= m ? 'text-tcyanbright' : 'text-slate-500'}">· ${m}%</span>
-              `).join('')}
+              ${[25, 50, 75, 100].map(m => `<span class="text-[10px] font-mono font-bold ${pct >= m ? 'text-tcyanbright' : 'text-slate-500'}">· ${m}%</span>`).join('')}
             </div>
           </div>
         </section>
 
-        <!-- Fitness Core -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3">
+        <!-- Fitness -->
+        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Fitness Core</h2>
-            <span class="text-[11px] font-mono text-slate-400">${(today.jogKm ? 1 : 0) + (today.gymSplit ? 1 : 0) + customs.filter(w => w.done).length}/${2 + customs.length} logged</span>
+            <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Fitness</h2>
+            <span class="text-[11px] font-mono text-slate-400">${fitnessLogged}/${fitnessTotal} done</span>
           </div>
 
           <div>
-            <p class="text-[11px] font-bold text-slate-300 mb-2">Daily Jog</p>
+            <p class="text-[11px] font-bold text-slate-300 mb-2">Daily Jog <span class="font-normal text-slate-500">· pick a distance</span></p>
             <div class="grid grid-cols-4 gap-2">
               ${JOG_OPTIONS.map(km => {
                 const active = today.jogKm === km;
                 return `
-                  <button data-jog="${km}" class="jog-chip tap-spring py-2.5 rounded-xl border text-xs font-mono font-extrabold ${active ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-slate-200 border-slateborder'}">
-                    ${km}K
-                  </button>
+                  <button data-jog="${km}" class="jog-chip tap-spring py-2.5 rounded-xl border text-xs font-mono font-extrabold ${active ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-slate-200 border-slateborder'}">${km}K</button>
                 `;
               }).join('')}
             </div>
@@ -730,21 +709,22 @@
           </div>
 
           <div>
-            <p class="text-[11px] font-bold text-slate-300 mb-2">Gym Split</p>
-            <div class="flex flex-nowrap gap-1.5">
-              ${GYM_OPTIONS.map(split => {
-                const active = today.gymSplit === split;
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-[11px] font-bold text-slate-300">Workouts <span class="font-normal text-slate-500">· tap all that you did today</span></p>
+              <span class="text-[10px] font-mono text-slate-400">${workoutsPicked} picked</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              ${WORKOUT_OPTIONS.map(w => {
+                const active = today.workouts.includes(w);
                 return `
-                  <button data-gym="${split}" class="gym-chip tap-spring flex-1 px-1 py-2 rounded-xl whitespace-nowrap border text-xs font-bold ${active ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-slate-200 border-slateborder'}">
-                    ${split}
-                  </button>
+                  <button data-workout="${w}" aria-pressed="${active}" class="workout-chip tap-spring px-1 py-2.5 rounded-xl border text-xs font-bold whitespace-nowrap ${active ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-slate-200 border-slateborder'}">${active ? '✓ ' : ''}${w}</button>
                 `;
               }).join('')}
             </div>
           </div>
 
           <div>
-            <p class="text-[11px] font-bold text-slate-300 mb-2">Custom Workouts</p>
+            <p class="text-[11px] font-bold text-slate-300 mb-2">Custom Workouts <span class="font-normal text-slate-500">· e.g. Push-ups, Bench Press</span></p>
             <div class="flex items-center gap-2">
               <input id="customWorkoutInput" type="text" maxlength="40" placeholder="Add custom workout for today..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
               <button id="customWorkoutAddBtn" type="button" class="tap-spring shrink-0 px-3.5 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">+ Add</button>
@@ -763,22 +743,21 @@
           </div>
         </section>
 
-        <!-- Core Quests (3 Simple Rows) -->
+        <!-- Daily Habits -->
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Core Quests</h2>
-            <span class="text-[11px] font-mono text-slate-400">${Object.values(today.quests).filter(Boolean).length}/3 complete</span>
+            <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Daily Habits</h2>
+            <span class="text-[11px] font-mono text-slate-400">${habitsDone}/3 done</span>
           </div>
-
-          ${QUEST_DEFS.map(q => {
-            const checked = !!today.quests[q.id];
+          ${HABIT_DEFS.map(h => {
+            const checked = !!today.habits[h.id];
             return `
-              <button data-quest="${q.id}" class="quest-btn tap-spring w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left ${checked ? 'bg-tcyan/15 border-tcyan text-white' : 'bg-slatecard border-slateborder text-slate-200'}">
+              <button data-habit="${h.id}" class="habit-btn tap-spring w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left ${checked ? 'bg-tcyan/15 border-tcyan text-white' : 'bg-slatecard border-slateborder text-slate-200'}">
                 <div class="flex items-center gap-3">
-                  <span class="w-[42px] h-[42px] shrink-0 flex items-center justify-center">${q.icon}</span>
+                  <span class="w-[42px] h-[42px] shrink-0 flex items-center justify-center">${h.icon}</span>
                   <div>
-                    <p class="text-sm font-extrabold leading-tight ${checked ? 'text-cyan-200' : 'text-white'}">${q.label}</p>
-                    <p class="text-[11px] text-slate-400">${q.sub}</p>
+                    <p class="text-sm font-extrabold leading-tight ${checked ? 'text-cyan-200' : 'text-white'}">${h.label}</p>
+                    <p class="text-[11px] text-slate-400">${h.sub}</p>
                   </div>
                 </div>
                 <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${checked ? 'bg-tcyanbright text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</span>
@@ -799,26 +778,11 @@
           today.jogKm = wasSame ? null : km;
           saveState();
           if (wasSame) showToast(`${km}K jog removed`);
-          else triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_FITNESS} XP` : ''}`);
+          else triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_JOG} XP` : ''}`);
           render();
         });
       });
 
-      document.querySelectorAll('.gym-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const split = btn.dataset.gym;
-          const today = getTodayData();
-          const wasSame = today.gymSplit === split;
-          const fresh = !today.gymSplit;
-          today.gymSplit = wasSame ? null : split;
-          saveState();
-          if (wasSame) showToast(`${split} removed`);
-          else triggerCelebration(`${split} logged${fresh ? ` · +${XP_FITNESS} XP` : ''}`);
-          render();
-        });
-      });
-
-      // Custom jog distance (+ Custom pill)
       const customJogBtn = document.getElementById('customJogBtn');
       const customJogBox = document.getElementById('customJogBox');
       const customJogInput = document.getElementById('customJogInput');
@@ -829,50 +793,62 @@
         const fresh = !today.jogKm;
         today.jogKm = km;
         saveState();
-        triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_FITNESS} XP` : ''}`);
+        triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_JOG} XP` : ''}`);
         render();
       };
-      if (customJogBtn) {
-        customJogBtn.addEventListener('click', () => {
-          const today = getTodayData();
-          const isCustom = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
-          if (isCustom) {
-            const km = today.jogKm;
-            today.jogKm = null;
-            saveState();
-            showToast(`${km}K jog removed`);
-            render();
-            return;
-          }
-          customJogBox.classList.toggle('hidden');
-          if (!customJogBox.classList.contains('hidden')) customJogInput.focus();
-        });
-        document.getElementById('customJogLogBtn').addEventListener('click', logCustomJog);
-        customJogInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); logCustomJog(); } });
-      }
+      customJogBtn.addEventListener('click', () => {
+        const today = getTodayData();
+        const isCustom = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
+        if (isCustom) {
+          const km = today.jogKm;
+          today.jogKm = null;
+          saveState();
+          showToast(`${km}K jog removed`);
+          render();
+          return;
+        }
+        customJogBox.classList.toggle('hidden');
+        if (!customJogBox.classList.contains('hidden')) customJogInput.focus();
+      });
+      document.getElementById('customJogLogBtn').addEventListener('click', logCustomJog);
+      customJogInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); logCustomJog(); } });
 
-      // Custom workouts for today
+      document.querySelectorAll('.workout-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const w = btn.dataset.workout;
+          const today = getTodayData();
+          if (today.workouts.includes(w)) {
+            today.workouts = today.workouts.filter(x => x !== w);
+            saveState();
+            showToast(`${w} removed`);
+          } else {
+            today.workouts.push(w);
+            today.workouts = WORKOUT_OPTIONS.filter(x => today.workouts.includes(x));
+            saveState();
+            triggerCelebration(`${w} logged · +${XP_WORKOUT} XP`);
+          }
+          render();
+        });
+      });
+
       const cwInput = document.getElementById('customWorkoutInput');
       const addCustomWorkout = () => {
         const name = (cwInput.value || '').trim().slice(0, 40);
         if (!name) { cwInput.focus(); return; }
         const today = getTodayData();
-        if (!Array.isArray(today.customWorkouts)) today.customWorkouts = [];
-        today.customWorkouts.push({ id: `cw${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, name, done: false });
+        today.customWorkouts.push({ id: uid('cw'), name, done: false });
         saveState();
         showToast(`Added: ${name}`);
         render();
         const again = document.getElementById('customWorkoutInput');
         if (again) again.focus();
       };
-      if (cwInput) {
-        document.getElementById('customWorkoutAddBtn').addEventListener('click', addCustomWorkout);
-        cwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomWorkout(); } });
-      }
+      document.getElementById('customWorkoutAddBtn').addEventListener('click', addCustomWorkout);
+      cwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomWorkout(); } });
       document.querySelectorAll('.custom-toggle').forEach(btn => {
         btn.addEventListener('click', () => {
           const today = getTodayData();
-          const w = getCustomWorkouts(today).find(x => x.id === btn.dataset.customToggle);
+          const w = today.customWorkouts.find(x => x.id === btn.dataset.customToggle);
           if (!w) return;
           w.done = !w.done;
           saveState();
@@ -883,105 +859,217 @@
       document.querySelectorAll('.custom-delete').forEach(btn => {
         btn.addEventListener('click', () => {
           const today = getTodayData();
-          const w = getCustomWorkouts(today).find(x => x.id === btn.dataset.customDelete);
-          today.customWorkouts = getCustomWorkouts(today).filter(x => x.id !== btn.dataset.customDelete);
+          const w = today.customWorkouts.find(x => x.id === btn.dataset.customDelete);
+          today.customWorkouts = today.customWorkouts.filter(x => x.id !== btn.dataset.customDelete);
           saveState();
           if (w) showToast(`Removed: ${w.name}`);
           render();
         });
       });
 
-      document.querySelectorAll('.quest-btn').forEach(btn => {
+      document.querySelectorAll('.habit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.quest;
+          const id = btn.dataset.habit;
           const today = getTodayData();
-          today.quests[id] = !today.quests[id];
+          today.habits[id] = !today.habits[id];
           saveState();
-          if (today.quests[id]) {
-            const meta = QUEST_DEFS.find(q => q.id === id);
-            triggerCelebration(`${meta.label} complete · +${XP_QUEST} XP`);
+          if (today.habits[id]) {
+            const meta = HABIT_DEFS.find(h => h.id === id);
+            triggerCelebration(`${meta.label} done · +${XP_HABIT[id]} XP`);
           }
           render();
         });
       });
     }
 
-    function renderSummary() {
-      const totals = computeTotals();
-      const streak = computeStreak();
-      const shieldNow = shieldStatus();
+    // =========================================================================
+    // SUMMARY
+    // =========================================================================
+    function monthWeekIndex(dayOfMonth) { return Math.min(4, Math.floor((dayOfMonth - 1) / 7)); }
 
-      // Build Mon-Sun for the current week
+    function rangeKeys(range) {
       const now = new Date();
-      const dayOfWeek = now.getDay(); // 0=Sun..6=Sat
-      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const week = [];
-      const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() + diffToMon + i);
-        const key = dateKeyOf(d);
-        const comp = getDayCompletion(state.days[key]);
-        const isToday = key === getDateKey(0);
-        week.push({ label: labels[i], pct: comp.pct, isToday });
+      const keys = [];
+      if (range === 'day') return [getDateKey(0)];
+      if (range === 'week') {
+        const dow = now.getDay();
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (dow === 0 ? -6 : 1 - dow));
+        for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(mon.getDate() + i); keys.push(dateKeyOf(d)); }
+        return keys;
       }
+      const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      for (let i = 1; i <= last; i++) keys.push(dateKeyOf(new Date(now.getFullYear(), now.getMonth(), i)));
+      return keys;
+    }
+
+    function rangeStats(range) {
+      const keys = rangeKeys(range);
+      const todayKey = getDateKey(0);
+      let km = 0, workouts = 0, goals = 0, activeDays = 0, xp = 0;
+      keys.forEach(k => {
+        if (k > todayKey) return;
+        const d = state.days[k];
+        if (d) {
+          if (d.jogKm) km += Number(d.jogKm);
+          workouts += (Array.isArray(d.workouts) ? d.workouts.length : 0) + (Array.isArray(d.customWorkouts) ? d.customWorkouts.filter(w => w.done).length : 0);
+          const c = getDayCompletion(d);
+          goals += c.done;
+          if (c.done > 0) activeDays++;
+          xp += dayXp(d);
+        }
+        xp += Object.values(state.reminderXp).filter(v => v === k).length * XP_REMINDER;
+      });
+      km = Math.round(km * 10) / 10;
+      return { km, workouts, goals, activeDays, xp };
+    }
+
+    function renderSummary() {
+      const xp = computeXp();
+      const rank = getRankInfo(xp);
+      const stats = rangeStats(summaryRange);
+      const streak = computeStreak();
+      const rangeLabel = summaryRange === 'day' ? 'Today' : summaryRange === 'week' ? 'This week' : 'This month';
+      const progressText = rank.next
+        ? `${rank.into} / ${rank.span} XP to ${rank.next.name}`
+        : 'Top rank reached';
 
       return `
-        <!-- Rank & XP Card -->
+        <!-- Your Rank -->
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-4 space-y-3 hud-grid">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tcyanbright">Operator Rank</p>
-              <h2 class="text-xl font-black text-white">Level ${totals.level}</h2>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tcyanbright">Your Rank</p>
+              <h2 class="text-xl font-black text-white truncate">Level ${rank.level} — ${rank.name}</h2>
             </div>
-            <div class="px-3 py-1.5 rounded-2xl bg-[#111e2e] border border-tcyan/40 text-right">
-              <p class="text-sm font-mono font-black text-tcyanbright">${totals.xp} XP</p>
-              <p class="text-[10px] text-slate-400">Next: ${totals.nextXp} XP</p>
+            <div class="px-3 py-1.5 rounded-2xl bg-[#111e2e] border border-tcyan/40 text-right shrink-0">
+              <p class="text-sm font-mono font-black text-tcyanbright">${xp} XP</p>
+              <p class="text-[10px] text-slate-400">Total XP</p>
             </div>
           </div>
           <div class="h-2.5 bg-slatecard rounded-full overflow-hidden border border-slateborder">
-            <div class="bar-fill h-full rounded-full bg-gradient-to-r from-tteal to-tcyanbright" style="width:${totals.levelPct}%"></div>
+            <div class="bar-fill h-full rounded-full bg-gradient-to-r from-tteal to-tcyanbright" style="width:${rank.pct}%"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-mono text-slate-400">${progressText}</span>
+            <span class="text-[11px] font-mono text-slate-500">${rank.next ? `Next: Level ${rank.next.level}` : 'Legend'}</span>
           </div>
         </section>
 
-        <!-- Key Stats Grid -->
+        <!-- Day / Week / Month -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slatehud border border-slateborder/80" role="tablist" aria-label="Summary range">
+          ${[['day', 'Day'], ['week', 'Week'], ['month', 'Month']].map(([id, label]) => `
+            <button data-range="${id}" role="tab" aria-selected="${summaryRange === id}" class="range-btn seg-btn tap-spring py-2 rounded-xl text-xs font-extrabold ${summaryRange === id ? 'bg-tcyan text-obsidian' : 'text-slate-400'}">${label}</button>
+          `).join('')}
+        </div>
+
+        <!-- Stats -->
         <section class="grid grid-cols-2 gap-3">
           <div class="rounded-2xl bg-slatehud border border-slateborder/80 p-3.5">
             <p class="text-[10px] font-mono uppercase text-slate-400">Total Jogged</p>
-            <p class="text-2xl font-mono font-black text-tcyanbright mt-1">${totals.totalKm} <span class="text-xs font-bold text-slate-400">KM</span></p>
+            <p class="text-2xl font-mono font-black text-tcyanbright mt-1">${stats.km} <span class="text-xs font-bold text-slate-400">KM</span></p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${rangeLabel}</p>
           </div>
           <div class="rounded-2xl bg-slatehud border border-slateborder/80 p-3.5">
-            <p class="text-[10px] font-mono uppercase text-slate-400">Gym Sessions</p>
-            <p class="text-2xl font-mono font-black text-white mt-1">${totals.gymSessions}</p>
+            <p class="text-[10px] font-mono uppercase text-slate-400">Workouts Logged</p>
+            <p class="text-2xl font-mono font-black text-white mt-1">${stats.workouts}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${rangeLabel}</p>
           </div>
           <div class="rounded-2xl bg-slatehud border border-slateborder/80 p-3.5">
-            <p class="text-[10px] font-mono uppercase text-slate-400">Active Streak</p>
-            <p class="text-2xl font-mono font-black text-tamber mt-1">${streak} <span class="text-xs font-bold text-slate-400">DAYS</span></p>
+            <p class="text-[10px] font-mono uppercase text-slate-400">Goals Done</p>
+            <p class="text-2xl font-mono font-black text-white mt-1">${stats.goals}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${rangeLabel}</p>
           </div>
           <div class="rounded-2xl bg-slatehud border border-slateborder/80 p-3.5">
-            <p class="text-[10px] font-mono uppercase text-slate-400">Streak Shield</p>
-            <p class="text-sm font-extrabold mt-2 ${shieldNow === 'active' ? 'text-tcyanbright' : shieldNow === 'ready' ? 'text-teal-300' : 'text-slate-500'}">
-              ${shieldStatusLabel()}
-            </p>
+            <p class="text-[10px] font-mono uppercase text-slate-400">${summaryRange === 'day' ? 'Streak' : 'Active Days'}</p>
+            <p class="text-2xl font-mono font-black text-tamber mt-1">${summaryRange === 'day' ? streak : stats.activeDays} <span class="text-xs font-bold text-slate-400">${summaryRange === 'day' ? (streak === 1 ? 'DAY' : 'DAYS') : ''}</span></p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${summaryRange === 'day' ? 'Days in a row' : rangeLabel}</p>
           </div>
         </section>
 
-        <!-- 7-Day Mon-Sun Bar Chart -->
+        ${renderActivityChart()}
+      `;
+    }
+
+    function renderActivityChart() {
+      if (summaryRange === 'day') {
+        const today = getTodayData();
+        const todayKey = getDateKey(0);
+        const customs = today.customWorkouts;
+        const habitsDone = HABIT_DEFS.filter(h => today.habits[h.id]).length;
+        const remindersDone = Object.values(state.reminderXp).filter(v => v === todayKey).length;
+        const rows = [
+          { label: 'Jog', value: today.jogKm ? `${today.jogKm} km` : 'Not yet', pct: today.jogKm ? 100 : 0 },
+          { label: 'Workouts', value: `${today.workouts.length + customs.filter(w => w.done).length} done`, pct: (today.workouts.length || customs.some(w => w.done)) ? 100 : 0 },
+          { label: 'Habits', value: `${habitsDone}/3`, pct: Math.round((habitsDone / 3) * 100) },
+          { label: 'Reminders Done', value: `${remindersDone}`, pct: remindersDone ? 100 : 0 },
+        ];
+        return `
+          <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Today's Activity</h3>
+              <span class="text-[11px] font-mono text-slate-400">${dayXp(today) + remindersDone * XP_REMINDER} XP today</span>
+            </div>
+            <div class="space-y-2.5">
+              ${rows.map(r => `
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="text-xs font-bold text-slate-200">${r.label}</span>
+                    <span class="text-[11px] font-mono font-bold ${r.pct ? 'text-tcyanbright' : 'text-slate-500'}">${r.value}</span>
+                  </div>
+                  <div class="h-2.5 bg-slatecard rounded-full overflow-hidden border border-slateborder">
+                    <div class="bar-fill h-full rounded-full bg-gradient-to-r from-tteal to-tcyanbright" style="width:${r.pct}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      let bars = [];
+      if (summaryRange === 'week') {
+        const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        bars = rangeKeys('week').map((key, i) => {
+          const comp = getDayCompletion(state.days[key]);
+          return { label: labels[i], pct: state.days[key] ? comp.pct : 0, top: state.days[key] && comp.pct ? `${comp.pct}%` : '-', isToday: key === getDateKey(0) };
+        });
+      } else {
+        const keys = rangeKeys('month');
+        const weeks = [0, 1, 2, 3, 4].map(() => ({ goals: 0, km: 0 }));
+        keys.forEach(k => {
+          const d = state.days[k];
+          if (!d) return;
+          const wi = monthWeekIndex(parseKey(k).getDate());
+          weeks[wi].goals += getDayCompletion(d).done;
+          weeks[wi].km += Number(d.jogKm) || 0;
+        });
+        const maxGoals = Math.max(1, ...weeks.map(w => w.goals));
+        const todayWeek = monthWeekIndex(new Date().getDate());
+        bars = weeks.map((w, i) => ({
+          label: `Wk ${i + 1}`,
+          pct: Math.round((w.goals / maxGoals) * 100),
+          top: w.goals ? `${w.goals}` : '-',
+          sub: w.km ? `${Math.round(w.km * 10) / 10}km` : '',
+          isToday: i === todayWeek,
+        }));
+      }
+      const title = summaryRange === 'week' ? 'This Week' : 'This Month';
+      const note = summaryRange === 'week' ? 'Goals done %' : 'Goals done';
+      return `
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Mon–Sun Rhythm</h3>
-            <span class="text-[11px] font-mono text-slate-400">Completion %</span>
+            <h3 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">${title}</h3>
+            <span class="text-[11px] font-mono text-slate-400">${note}</span>
           </div>
-          <div class="grid grid-cols-7 gap-2 items-end h-40 pt-3">
-            ${week.map(w => `
-              <div class="flex flex-col items-center gap-1.5 h-full justify-end">
-                <span class="text-[9px] font-mono font-bold ${w.pct > 0 ? 'text-slate-300' : 'text-slate-600'}">
-                  ${w.pct > 0 ? `${w.pct}%` : '-'}
-                </span>
+          <div class="grid ${bars.length === 7 ? 'grid-cols-7' : 'grid-cols-5'} gap-2 items-end h-44 pt-3">
+            ${bars.map(w => `
+              <div class="flex flex-col items-center gap-1 h-full justify-end">
+                <span class="text-[9px] font-mono font-bold ${w.pct > 0 ? 'text-slate-300' : 'text-slate-600'}">${w.top}</span>
                 <div class="rhythm-track w-full max-w-[28px] h-24 bg-slatecard overflow-hidden flex items-end border ${w.isToday ? 'border-tcyan' : 'border-slateborder'}">
-                  <div class="rhythm-fill bar-fill w-full ${(w.isToday && w.pct < 100) ? 'bg-gradient-to-t from-tcyan to-tcyanbright' : 'bg-tamber'}" style="height:${w.pct}%"></div>
+                  <div class="rhythm-fill bar-fill w-full ${w.isToday ? 'bg-gradient-to-t from-tcyan to-tcyanbright' : 'bg-tamber'}" style="height:${w.pct}%"></div>
                 </div>
                 <span class="text-[10px] font-mono font-bold ${w.isToday ? 'text-tcyanbright' : 'text-slate-400'}">${w.label}</span>
+                ${summaryRange === 'month' ? `<span class="text-[9px] font-mono text-slate-500 h-3">${w.sub || ''}</span>` : ''}
               </div>
             `).join('')}
           </div>
@@ -989,171 +1077,277 @@
       `;
     }
 
-    function renderVault() {
-      let counter;
-      if (!state.lastDateNight) counter = 'No date logged yet';
-      else {
-        const n = Math.max(0, daysBetween(state.lastDateNight, getDateKey(0)));
-        counter = `${n} ${n === 1 ? 'day' : 'days'} since last date`;
-      }
-
-      return `
-        <!-- Kayla Date-Night Bank -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tamber">Kayla • Date-Night Bank</p>
-              <h2 class="text-xl font-black text-white mt-0.5 leading-tight">${counter}</h2>
-            </div>
-            <button id="logDateBtn" class="tap-spring px-3 py-2 rounded-xl bg-tamber text-obsidian text-xs font-extrabold shrink-0 glow-amber">
-              Log Date Night
-            </button>
-          </div>
-
-          <div class="flex gap-2">
-            <input id="dateIdeaInput" type="text" maxlength="140" placeholder="Add a date idea for Kayla..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
-            <button id="addDateIdeaBtn" class="tap-spring px-3.5 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">Add</button>
-          </div>
-
-          <div class="space-y-2">
-            ${state.dateIdeas.length === 0 ? `
-              <p class="text-xs text-slate-500 text-center py-2">Save date ideas here so you always have one ready.</p>
-            ` : state.dateIdeas.map(item => `
-              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slatecard border border-slateborder/80">
-                <span class="text-xs font-semibold text-slate-200 break-words min-w-0">${escapeHtml(item.text)}</span>
-                <button data-del-date="${escapeHtml(item.id)}" type="button" aria-label="Delete date idea" class="del-date-btn text-slate-500 hover:text-trose text-sm font-bold px-1.5 tap-spring">×</button>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-
-        <!-- Mia & Coby Quick Notes -->
-        <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-4 space-y-3">
-          <div>
-            <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-tcyanbright">Mia & Coby • Quick Notes</p>
-            <p class="text-[11px] text-slate-400">Milestones, vet notes, or weekend plans</p>
-          </div>
-
-          <div class="flex gap-2">
-            <input id="noteInput" type="text" maxlength="140" placeholder="Add quick note..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
-            <button id="addNoteBtn" class="tap-spring px-3.5 py-2 rounded-xl bg-temerald text-obsidian text-xs font-extrabold">Add</button>
-          </div>
-
-          <div class="space-y-2">
-            ${state.quickNotes.length === 0 ? `
-              <p class="text-xs text-slate-500 text-center py-2">Jot down Mia milestones, Coby vet reminders, or weekend plans.</p>
-            ` : state.quickNotes.map(n => `
-              <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${n.done ? 'bg-slatecard/50 border-slateborder/40' : 'bg-slatecard border-slateborder/80'}">
-                <button data-toggle-note="${escapeHtml(n.id)}" type="button" class="toggle-note-btn flex items-center gap-2.5 text-left flex-1 min-w-0">
-                  <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-black shrink-0 ${n.done ? 'bg-temerald text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</span>
-                  <span class="text-xs font-semibold break-words min-w-0 ${n.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(n.text)}</span>
-                </button>
-                <button data-del-note="${escapeHtml(n.id)}" type="button" aria-label="Delete note" class="del-note-btn text-slate-500 hover:text-trose text-sm font-bold px-1.5 tap-spring">×</button>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      `;
-    }
-
-    function bindVaultEvents() {
-      const logDateBtn = document.getElementById('logDateBtn');
-      if (logDateBtn) {
-        logDateBtn.addEventListener('click', () => {
-          const today = getTodayData();
-          state.lastDateNight = getDateKey(0);
-          const bonus = !today.dateLogged;
-          today.dateLogged = true;
-          saveState();
-          showToast('Date night logged!' + (bonus ? ` +${XP_DATE} XP` : ''));
-          render();
-        });
-      }
-
-      const addDateIdeaBtn = document.getElementById('addDateIdeaBtn');
-      const dateIdeaInput = document.getElementById('dateIdeaInput');
-      const submitDateIdea = () => {
-        const text = dateIdeaInput.value.trim().slice(0, 140);
-        if (!text) return;
-        state.dateIdeas.unshift({ id: 'd' + Date.now(), text });
-        saveState();
-        showToast('Date idea saved');
-        render();
-      };
-      if (addDateIdeaBtn) addDateIdeaBtn.addEventListener('click', submitDateIdea);
-      if (dateIdeaInput) dateIdeaInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitDateIdea(); });
-
-      document.querySelectorAll('.del-date-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.delDate;
-          state.dateIdeas = state.dateIdeas.filter(d => d.id !== id);
-          saveState();
-          render();
-        });
-      });
-
-      const addNoteBtn = document.getElementById('addNoteBtn');
-      const noteInput = document.getElementById('noteInput');
-      const submitNote = () => {
-        const text = noteInput.value.trim().slice(0, 140);
-        if (!text) return;
-        state.quickNotes.unshift({ id: 'n' + Date.now(), text, done: false });
-        saveState();
-        showToast('Note added');
-        render();
-      };
-      if (addNoteBtn) addNoteBtn.addEventListener('click', submitNote);
-      if (noteInput) noteInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitNote(); });
-
-      document.querySelectorAll('.toggle-note-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.toggleNote;
-          const note = state.quickNotes.find(n => n.id === id);
-          if (note) note.done = !note.done;
-          saveState();
-          render();
-        });
-      });
-
-      document.querySelectorAll('.del-note-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.delNote;
-          state.quickNotes = state.quickNotes.filter(n => n.id !== id);
-          saveState();
-          render();
-        });
+    function bindSummaryEvents() {
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => { summaryRange = btn.dataset.range; render(); });
       });
     }
 
     // =========================================================================
-    // GLOBAL CONTROLS
+    // REMINDERS (Kayla • Date Plans, Mia • Baby Reminders, Coby • Dog Reminders)
     // =========================================================================
-    // =========================================================================
-    // STREAK SHIELD
-    // =========================================================================
-    function renderShieldModal() {
-      const st = shieldStatus();
-      const statusEl = document.getElementById('shieldModalStatus');
-      const btn = document.getElementById('shieldActionBtn');
-      statusEl.textContent = shieldStatusLabel();
-      statusEl.className = 'text-xs font-extrabold ' + (st === 'active' ? 'text-tcyanbright' : st === 'ready' ? 'text-teal-300' : 'text-slate-500');
-      if (st === 'active') {
-        btn.textContent = 'Deactivate for Today';
-        btn.className = 'w-full py-3 rounded-2xl bg-slatecard border border-slateborder text-slate-200 font-extrabold text-sm tap-spring';
-        btn.disabled = false;
-      } else if (st === 'ready') {
-        btn.textContent = 'Activate for Today';
-        btn.className = 'w-full py-3 rounded-2xl bg-tcyan text-obsidian font-extrabold text-sm tap-spring';
-        btn.disabled = false;
+    function reminderDue(r) {
+      if (!r.date && !r.time) return null;
+      const dateKey = r.date || getDateKey(0);
+      const time = r.time || '09:00';
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const [hh, mm] = time.split(':').map(Number);
+      return new Date(y, m - 1, d, hh, mm, 0, 0);
+    }
+    function formatTime(t) {
+      const [hh, mm] = t.split(':').map(Number);
+      const h12 = ((hh + 11) % 12) + 1;
+      return `${h12}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'AM' : 'PM'}`;
+    }
+    function dueBadge(r) {
+      const due = reminderDue(r);
+      if (!due) return { text: 'No date set', cls: 'bg-obsidian border-slateborder text-slate-500' };
+      const parts = [];
+      if (r.date) {
+        const today = getDateKey(0);
+        if (r.date === today) parts.push('Today');
+        else if (r.date === getDateKey(1)) parts.push('Tomorrow');
+        else parts.push(due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
       } else {
-        btn.textContent = 'Used This Week';
-        btn.className = 'w-full py-3 rounded-2xl bg-slatecard border border-slateborder text-slate-500 font-extrabold text-sm';
-        btn.disabled = true;
+        parts.push('Today');
       }
+      if (r.time) parts.push(formatTime(r.time));
+      const text = parts.join(' • ');
+      if (r.done) return { text, cls: 'bg-obsidian border-slateborder text-slate-500' };
+      const now = new Date();
+      if (due < now && (r.time || r.date !== getDateKey(0))) return { text: `Overdue • ${text}`, cls: 'bg-trose/15 border-trose/50 text-rose-300' };
+      const soon = due - now <= 24 * 3600 * 1000;
+      if (soon) return { text, cls: 'bg-tamber/15 border-tamber/50 text-amber-300' };
+      return { text, cls: 'bg-tcyan/10 border-tcyan/40 text-cyan-200' };
     }
-    function openShieldModal() { renderShieldModal(); document.getElementById('shieldModal').classList.remove('hidden'); }
-    function closeShieldModal() { document.getElementById('shieldModal').classList.add('hidden'); }
 
+    function renderReminderRow(section, r) {
+      const badge = dueBadge(r);
+      return `
+        <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${r.done ? 'bg-temerald/10 border-temerald/40' : 'bg-slatecard border-slateborder'}">
+          <button data-rem-toggle="${section}:${escapeHtml(r.id)}" type="button" aria-label="${r.done ? 'Mark not done' : 'Mark done'}" class="rem-toggle tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${r.done ? 'bg-temerald text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold break-words ${r.done ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(r.text)}</p>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${badge.cls}">${badge.text}</span>
+          </div>
+          <button data-rem-delete="${section}:${escapeHtml(r.id)}" type="button" aria-label="Delete reminder" class="rem-delete tap-spring w-6 h-6 shrink-0 rounded-full text-slate-400 flex items-center justify-center text-sm font-bold">×</button>
+        </div>
+      `;
+    }
+
+    function renderReminders() {
+      return REMINDER_SECTIONS.map(sec => {
+        const list = state.reminders[sec.id] || [];
+        const open = list.filter(r => !r.done).sort((a, b) => {
+          const da = reminderDue(a), db = reminderDue(b);
+          if (da && db) return da - db;
+          if (da) return -1;
+          if (db) return 1;
+          return 0;
+        });
+        const done = list.filter(r => r.done);
+        return `
+          <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${sec.icon}" alt="" class="mini-pixel-icon shrink-0" draggable="false" />
+                <h2 class="text-sm font-extrabold text-white truncate">${sec.title}</h2>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400 shrink-0">${done.length} done</span>
+            </div>
+            <div class="space-y-2">
+              <input data-rem-text="${sec.id}" type="text" maxlength="80" placeholder="${sec.placeholder}" class="w-full px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
+              <div class="flex items-center gap-2">
+                <input data-rem-date="${sec.id}" type="date" aria-label="Date" class="flex-1 min-w-0 px-2 py-2 rounded-xl bg-slatecard border border-slateborder text-[11px] font-mono text-slate-200 focus:outline-none focus:border-tcyan" />
+                <input data-rem-time="${sec.id}" type="time" aria-label="Time" class="w-[92px] shrink-0 px-2 py-2 rounded-xl bg-slatecard border border-slateborder text-[11px] font-mono text-slate-200 focus:outline-none focus:border-tcyan" />
+                <button data-rem-add="${sec.id}" type="button" class="rem-add tap-spring shrink-0 px-3.5 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">+ Add</button>
+              </div>
+            </div>
+            ${list.length === 0 ? `<p class="text-[11px] text-slate-500 text-center py-1.5">${sec.empty}</p>` : `
+              <div class="space-y-1.5">
+                ${open.map(r => renderReminderRow(sec.id, r)).join('')}
+                ${done.length ? `
+                  <p class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 pt-1.5">Completed (${done.length})</p>
+                  ${done.map(r => renderReminderRow(sec.id, r)).join('')}
+                ` : ''}
+              </div>
+            `}
+          </section>
+        `;
+      }).join('');
+    }
+
+    function findReminder(ref) {
+      const [section, id] = ref.split(':');
+      const r = (state.reminders[section] || []).find(x => x.id === id);
+      return { section, r };
+    }
+
+    function bindReminderEvents() {
+      document.querySelectorAll('.rem-add').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.remAdd;
+          const textEl = document.querySelector(`[data-rem-text="${s}"]`);
+          const dateEl = document.querySelector(`[data-rem-date="${s}"]`);
+          const timeEl = document.querySelector(`[data-rem-time="${s}"]`);
+          const text = (textEl.value || '').trim().slice(0, 80);
+          if (!text) { textEl.focus(); return; }
+          const rem = normalizeReminder({ id: uid('rm'), text, date: dateEl.value || '', time: timeEl.value || '', done: false, createdAt: new Date().toISOString() });
+          // If the scheduled time already passed, don't alert retroactively.
+          const due = reminderDue(rem);
+          if (due && due <= new Date()) rem.notified = true;
+          state.reminders[s].push(rem);
+          saveState();
+          showToast(due ? `Reminder set: ${dueBadge(rem).text}` : 'Reminder added');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-rem-text]').forEach(inp => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); document.querySelector(`[data-rem-add="${inp.dataset.remText}"]`).click(); }
+        });
+      });
+      document.querySelectorAll('.rem-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const { r } = findReminder(btn.dataset.remToggle);
+          if (!r) return;
+          r.done = !r.done;
+          if (r.done) {
+            r.doneAt = getDateKey(0);
+            if (!state.reminderXp[r.id]) state.reminderXp[r.id] = getDateKey(0);
+            saveState();
+            triggerCelebration(`Done: ${r.text} · +${XP_REMINDER} XP`);
+          } else {
+            r.doneAt = null;
+            saveState();
+          }
+          render();
+        });
+      });
+      document.querySelectorAll('.rem-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const [section, id] = btn.dataset.remDelete.split(':');
+          state.reminders[section] = state.reminders[section].filter(x => x.id !== id);
+          saveState();
+          showToast('Reminder deleted');
+          render();
+        });
+      });
+    }
+
+    // ----- Due-reminder alerts (checked on load and every 30 seconds while open) -----
+    function showSystemNotification(title, body, tag) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon: './icon-192.png', badge: './favicon.png', tag })).catch(() => {
+            try { new Notification(title, { body, tag }); } catch (e) {}
+          });
+        } else {
+          new Notification(title, { body, tag });
+        }
+      } catch (e) {}
+    }
+    function checkDueReminders() {
+      const now = new Date();
+      const fired = [];
+      REMINDER_SECTIONS.forEach(sec => {
+        (state.reminders[sec.id] || []).forEach(r => {
+          if (r.done || r.notified) return;
+          const due = reminderDue(r);
+          if (!due) return;
+          if (due <= now) {
+            r.notified = true;
+            fired.push({ sec, r });
+          }
+        });
+      });
+      if (!fired.length) return;
+      saveState();
+      fired.forEach(({ sec, r }) => {
+        showSystemNotification(`${sec.title.split(' • ')[0]} reminder`, r.text, 'alen-reminder-' + r.id);
+      });
+      const first = fired[0];
+      showToast(fired.length === 1 ? `⏰ Reminder: ${first.r.text}` : `⏰ ${fired.length} reminders are due`);
+      if (activeTab === 'reminders') render(); else updateHeader();
+    }
+
+    // ----- Bell: notification settings + upcoming list -----
+    function notifState() {
+      if (!('Notification' in window)) return 'unsupported';
+      return Notification.permission; // granted | denied | default
+    }
+    function updateNotifDot() {
+      const dot = document.getElementById('remindersDot');
+      if (!dot) return;
+      const upcoming = REMINDER_SECTIONS.some(sec => (state.reminders[sec.id] || []).some(r => !r.done && reminderDue(r)));
+      dot.classList.toggle('hidden', !(upcoming && notifState() === 'granted'));
+    }
+    function renderNotifModal() {
+      const st = notifState();
+      const badge = document.getElementById('notifStatusBadge');
+      const btn = document.getElementById('enableNotifBtn');
+      if (st === 'granted') { badge.textContent = 'On'; badge.className = 'text-[11px] font-extrabold text-emerald-300'; btn.classList.add('hidden'); }
+      else if (st === 'denied') { badge.textContent = 'Blocked in browser settings'; badge.className = 'text-[11px] font-extrabold text-rose-300'; btn.classList.add('hidden'); }
+      else if (st === 'unsupported') { badge.textContent = 'Not supported here'; badge.className = 'text-[11px] font-extrabold text-slate-400'; btn.classList.add('hidden'); }
+      else { badge.textContent = 'Off'; badge.className = 'text-[11px] font-extrabold text-slate-400'; btn.classList.remove('hidden'); }
+      const items = [];
+      REMINDER_SECTIONS.forEach(sec => (state.reminders[sec.id] || []).forEach(r => { if (!r.done) items.push({ sec, r, due: reminderDue(r) }); }));
+      items.sort((a, b) => {
+        if (a.due && b.due) return a.due - b.due;
+        if (a.due) return -1;
+        if (b.due) return 1;
+        return 0;
+      });
+      const list = document.getElementById('upcomingList');
+      if (!items.length) {
+        list.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-2">No upcoming reminders.</p>';
+        return;
+      }
+      list.innerHTML = items.slice(0, 12).map(({ sec, r }) => {
+        const badge2 = dueBadge(r);
+        return `
+          <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-slatecard border border-slateborder">
+            <img src="${sec.icon}" alt="" class="w-7 h-7 shrink-0 object-contain" style="image-rendering: pixelated;" draggable="false" />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-white break-words">${escapeHtml(r.text)}</p>
+              <p class="text-[10px] text-slate-500">${sec.title}</p>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-full border text-[10px] font-mono font-bold ${badge2.cls}">${badge2.text}</span>
+          </div>
+        `;
+      }).join('');
+    }
+    function showNotifMessage(text, ok) {
+      const el = document.getElementById('notifMessage');
+      el.textContent = text;
+      el.className = 'rounded-xl px-2.5 py-2 text-[11px] font-bold text-center ' + (ok ? 'bg-temerald/10 text-emerald-300' : 'bg-trose/10 text-rose-300');
+    }
+    function openNotifModal() {
+      document.getElementById('notifMessage').classList.add('hidden');
+      renderNotifModal();
+      document.getElementById('remindersModal').classList.remove('hidden');
+    }
+    function closeNotifModal() { document.getElementById('remindersModal').classList.add('hidden'); }
+    function initNotifModal() {
+      document.getElementById('remindersBtn').addEventListener('click', openNotifModal);
+      document.getElementById('closeRemindersModal').addEventListener('click', closeNotifModal);
+      document.getElementById('remindersModal').addEventListener('click', (e) => { if (e.target.id === 'remindersModal') closeNotifModal(); });
+      document.getElementById('goToRemindersBtn').addEventListener('click', () => { closeNotifModal(); activeTab = 'reminders'; render(); });
+      document.getElementById('enableNotifBtn').addEventListener('click', async () => {
+        try {
+          const res = await Notification.requestPermission();
+          renderNotifModal();
+          if (res === 'granted') showNotifMessage('Notifications are on.', true);
+          else showNotifMessage('Notifications were not allowed.', false);
+          updateNotifDot();
+        } catch (e) {
+          showNotifMessage('Notifications are not available here.', false);
+        }
+      });
+    }
+
+    // ----- Streak info -----
     function openStreakInfoModal() {
       const n = computeStreak();
       document.getElementById('streakInfoCount').textContent = `${n} ${n === 1 ? 'day' : 'days'}`;
@@ -1165,159 +1359,14 @@
     document.getElementById('streakInfoOkBtn').addEventListener('click', closeStreakInfoModal);
     document.getElementById('streakInfoModal').addEventListener('click', (e) => { if (e.target.id === 'streakInfoModal') closeStreakInfoModal(); });
 
-    document.getElementById('shieldBtn').addEventListener('click', openShieldModal);
-    document.getElementById('closeShieldModal').addEventListener('click', closeShieldModal);
-    document.getElementById('shieldModal').addEventListener('click', (e) => { if (e.target.id === 'shieldModal') closeShieldModal(); });
-    document.getElementById('shieldActionBtn').addEventListener('click', () => {
-      const today = getTodayData();
-      const st = shieldStatus();
-      if (st === 'active') {
-        today.shieldUsed = false;
-        state.shieldWeek = null;
-        showToast('Streak Shield returned');
-      } else if (st === 'ready') {
-        today.shieldUsed = true;
-        state.shieldWeek = mondayKeyOf(new Date());
-        showToast('Streak Shield activated for today');
-      } else {
-        return;
-      }
-      saveState();
-      renderShieldModal();
-      render();
-    });
-
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (activeTab === btn.dataset.tab) { document.getElementById('mainContent').scrollTop = 0; return; }
         activeTab = btn.dataset.tab;
         render();
         document.getElementById('mainContent').scrollTop = 0;
       });
     });
 
-    // =========================================================================
-    // REMINDERS (saved on this device, ready to connect to push later)
-    // =========================================================================
-    const REMINDERS_KEY = 'alen_tactical_reminders_v1';
-    const MAX_REMINDERS = 12;
-    const REMINDER_DEFAULTS = [
-      { id: 'jog', label: 'Daily Jog', time: '06:00', enabled: true, body: 'Time to lace up for your daily jog, Alen!' },
-      { id: 'gym', label: 'Gym Session', time: '12:00', enabled: true, body: 'Midday check: fit in your gym split today.' },
-      { id: 'family', label: 'Family Time', time: '18:30', enabled: true, body: 'Work day done. Time for Mia, Kayla and a walk with Coby.' },
-    ];
-    function loadReminderSettings() {
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(REMINDERS_KEY) || '{}') || {}; } catch (e) { saved = {}; }
-      const items = REMINDER_DEFAULTS.map(d => {
-        const s = (saved.items || []).find(x => x && x.id === d.id) || {};
-        return { ...d, time: /^\d{2}:\d{2}$/.test(s.time || '') ? s.time : d.time, enabled: typeof s.enabled === 'boolean' ? s.enabled : d.enabled };
-      });
-      (Array.isArray(saved.customItems) ? saved.customItems : []).forEach(c => {
-        if (!c || typeof c.id !== 'string' || !c.id.startsWith('custom_') || items.length >= MAX_REMINDERS) return;
-        const label = typeof c.label === 'string' && c.label.trim() ? c.label.trim().slice(0, 80) : 'Custom reminder';
-        items.push({ id: c.id.slice(0, 40), label, custom: true, time: /^\d{2}:\d{2}$/.test(c.time || '') ? c.time : '15:00', enabled: c.enabled !== false, body: label });
-      });
-      return { enabled: !!saved.enabled, items };
-    }
-    let reminderSettings = loadReminderSettings();
-    function saveReminderSettings() {
-      try {
-        localStorage.setItem(REMINDERS_KEY, JSON.stringify({
-          enabled: reminderSettings.enabled,
-          items: reminderSettings.items.map(i => ({ id: i.id, time: i.time, enabled: i.enabled })),
-          customItems: reminderSettings.items.filter(i => i.custom).map(i => ({ id: i.id, time: i.time, enabled: i.enabled, label: i.label, custom: true })),
-        }));
-      } catch (e) {}
-      updateRemindersDot();
-    }
-    function updateRemindersDot() {
-      const dot = document.getElementById('remindersDot');
-      if (dot) dot.classList.toggle('hidden', !reminderSettings.enabled);
-    }
-    function showRemindersMessage(text) {
-      const el = document.getElementById('remindersMessage');
-      el.textContent = text;
-      el.className = 'rounded-xl px-2.5 py-2 text-[11px] font-bold text-center bg-tcyan/15 text-cyan-200';
-    }
-    function renderRemindersModal() {
-      const on = reminderSettings.enabled;
-      const badge = document.getElementById('remindersStatusBadge');
-      badge.textContent = on ? 'On · ' + reminderSettings.items.filter(i => i.enabled).length + ' active' : 'Off';
-      badge.className = 'text-[11px] font-extrabold ' + (on ? 'text-tcyanbright' : 'text-slate-400');
-      document.getElementById('enableRemindersBtn').classList.toggle('hidden', on);
-      document.getElementById('turnOffRemindersBtn').classList.toggle('hidden', !on);
-      document.getElementById('remindersList').innerHTML = reminderSettings.items.map(i =>
-        '<div class="flex items-center gap-2.5 rounded-2xl border border-slateborder bg-slatecard px-3 py-2.5">' +
-          '<label class="flex items-center gap-2.5 flex-1 min-w-0">' +
-            '<input type="checkbox" data-reminder-toggle="' + i.id + '" class="w-5 h-5 shrink-0 accent-cyan-500"' + (i.enabled ? ' checked' : '') + ' />' +
-            '<span class="min-w-0"><span class="block text-xs font-extrabold text-white truncate">' + escapeHtml(i.label) + '</span>' +
-            '<span class="block text-[10px] font-semibold text-slate-400 leading-tight">' + escapeHtml(i.body) + '</span></span>' +
-          '</label>' +
-          '<input type="time" data-reminder-time="' + i.id + '" value="' + i.time + '" class="shrink-0 px-2 py-1.5 rounded-xl border border-slateborder bg-obsidian text-xs font-bold text-white focus:outline-none focus:border-tcyan" style="color-scheme: dark;" />' +
-          (i.custom ? '<button type="button" data-reminder-delete="' + escapeHtml(i.id) + '" aria-label="Delete reminder" class="shrink-0 w-7 h-7 rounded-full bg-obsidian border border-trose/30 text-rose-300 text-xs font-bold tap-spring">✕</button>' : '') +
-        '</div>').join('');
-      document.querySelectorAll('[data-reminder-delete]').forEach(btn => btn.addEventListener('click', () => {
-        readReminderInputs();
-        reminderSettings.items = reminderSettings.items.filter(x => x.id !== btn.dataset.reminderDelete);
-        saveReminderSettings(); renderRemindersModal(); showRemindersMessage('Custom reminder removed.');
-      }));
-      document.querySelectorAll('[data-reminder-toggle]').forEach(cb => cb.addEventListener('change', () => {
-        const it = reminderSettings.items.find(x => x.id === cb.dataset.reminderToggle);
-        if (it) it.enabled = cb.checked;
-        saveReminderSettings();
-      }));
-      document.querySelectorAll('[data-reminder-time]').forEach(inp => inp.addEventListener('change', () => {
-        const it = reminderSettings.items.find(x => x.id === inp.dataset.reminderTime);
-        if (it && /^\d{2}:\d{2}$/.test(inp.value)) it.time = inp.value;
-        saveReminderSettings();
-      }));
-    }
-    function readReminderInputs() {
-      document.querySelectorAll('[data-reminder-time]').forEach(inp => {
-        const it = reminderSettings.items.find(x => x.id === inp.dataset.reminderTime);
-        if (it && /^\d{2}:\d{2}$/.test(inp.value)) it.time = inp.value;
-      });
-      document.querySelectorAll('[data-reminder-toggle]').forEach(cb => {
-        const it = reminderSettings.items.find(x => x.id === cb.dataset.reminderToggle);
-        if (it) it.enabled = cb.checked;
-      });
-    }
-    function openRemindersModal() {
-      document.getElementById('remindersMessage').classList.add('hidden');
-      renderRemindersModal();
-      document.getElementById('remindersModal').classList.remove('hidden');
-    }
-    function closeRemindersModal() { document.getElementById('remindersModal').classList.add('hidden'); }
-    function addCustomReminder() {
-      readReminderInputs();
-      const labelEl = document.getElementById('customReminderLabel');
-      const timeEl = document.getElementById('customReminderTime');
-      const label = labelEl.value.trim().slice(0, 80);
-      if (!label) { showRemindersMessage('Type a reminder message first.'); return; }
-      if (reminderSettings.items.length >= MAX_REMINDERS) { showRemindersMessage('Up to ' + MAX_REMINDERS + ' reminders.'); return; }
-      const time = /^\d{2}:\d{2}$/.test(timeEl.value) ? timeEl.value : '15:00';
-      reminderSettings.items.push({ id: 'custom_' + Date.now().toString(36), label, custom: true, time, enabled: true, body: label });
-      labelEl.value = '';
-      saveReminderSettings(); renderRemindersModal(); showRemindersMessage('Custom reminder added.');
-    }
-    function initReminders() {
-      updateRemindersDot();
-      document.getElementById('remindersBtn').addEventListener('click', openRemindersModal);
-      document.getElementById('closeRemindersModal').addEventListener('click', closeRemindersModal);
-      document.getElementById('remindersModal').addEventListener('click', (e) => { if (e.target.id === 'remindersModal') closeRemindersModal(); });
-      document.getElementById('enableRemindersBtn').addEventListener('click', () => {
-        readReminderInputs(); reminderSettings.enabled = true; saveReminderSettings(); renderRemindersModal(); showRemindersMessage('Reminders are on.');
-      });
-      document.getElementById('turnOffRemindersBtn').addEventListener('click', () => {
-        reminderSettings.enabled = false; saveReminderSettings(); renderRemindersModal(); showRemindersMessage('Reminders are off.');
-      });
-      document.getElementById('saveReminderTimesBtn').addEventListener('click', () => {
-        readReminderInputs(); saveReminderSettings(); renderRemindersModal(); showRemindersMessage('Reminder times saved.');
-      });
-      document.getElementById('addCustomReminderBtn').addEventListener('click', addCustomReminder);
-    }
-    
     function buildBirthdayFx() {
       const fx = document.getElementById('birthdayFx');
       if (!fx || fx.childElementCount) return;
@@ -1353,7 +1402,7 @@
       layer.classList.remove('hidden');
     }
 
-    const MODAL_IDS = ['remindersModal', 'shieldModal', 'birthdayModal'];
+    const MODAL_IDS = ['remindersModal', 'streakInfoModal', 'birthdayModal'];
     let modalLockScrollY = 0;
     let modalLocked = false;
     let mainScrollY = 0;
@@ -1471,7 +1520,8 @@
     }
 
 
-    // Roll over to the new day if the app stays open past midnight.
+
+    // Roll over to the new day if the app stays open past midnight; also check due reminders.
     let lastSeenToday = getDateKey(0);
     setInterval(() => {
       const t = getDateKey(0);
@@ -1480,13 +1530,16 @@
         initBirthday();
         render();
       }
+      checkDueReminders();
     }, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDueReminders(); });
 
     function bootAlenApp() {
       initModalScrollLock();
-      initReminders();
+      initNotifModal();
       initBirthday();
       render();
+      checkDueReminders();
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
     if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootAlenApp);

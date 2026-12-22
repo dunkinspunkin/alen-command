@@ -1,5 +1,5 @@
-// Service worker for "Alen, Deploy Log": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-164000';
+// Service worker for "Alen's Daily": seamless auto-updates + Web Push notifications.
+const SW_VERSION = 'v20261222-171000';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
 
   // Network-first: always pull fresh deployed updates when online; fall back to cache offline.
   event.respondWith(
-    fetch(req, { cache: 'no-cache' })
+    fetch(req)
       .then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
@@ -66,7 +66,7 @@ self.addEventListener('push', (event) => {
       data = { body: event.data.text() };
     }
   }
-  const title = data.title || 'Alen, Deploy Log';
+  const title = data.title || "Alen's Daily";
   const options = {
     body: data.body || '',
     icon: './icon-192.png',
