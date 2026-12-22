@@ -90,6 +90,14 @@
       }
     }
 
+    .quest-pixel-icon {
+      width: 42px;
+      height: 42px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      object-fit: contain;
+    }
+
     .pixel-canvas {
       image-rendering: pixelated;
       image-rendering: crisp-edges;
@@ -218,10 +226,10 @@
         </button>
 
         <!-- Glowing Streak Counter -->
-        <div id="streakPill" class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-tamber/15 border border-tamber/40 text-tamber text-xs font-extrabold glow-amber">
+        <button id="streakPill" type="button" aria-label="Daily streak info" title="Daily streak" class="tap-spring flex items-center gap-1 px-3 py-1.5 rounded-xl bg-tamber/15 border border-tamber/40 text-tamber text-xs font-extrabold glow-amber">
           <span>🔥</span>
           <span id="streakCount">0</span>
-        </div>
+        </button>
       </div>
     </header>
 
@@ -286,6 +294,22 @@
       </div>
     </div>
 
+    <!-- Daily Streak Info Modal -->
+    <div id="streakInfoModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="streakInfoTitle">
+      <div class="w-full max-w-[380px] rounded-3xl bg-slatehud border border-slateborder p-5 shadow-2xl space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="streakInfoTitle" class="text-lg font-extrabold text-white">🔥 Daily Streak</h3>
+          <button id="closeStreakInfoModal" type="button" aria-label="Close" class="w-8 h-8 shrink-0 rounded-full bg-slatecard border border-slateborder text-slate-300 flex items-center justify-center font-bold tap-spring">✕</button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">Daily Streak — consecutive days with at least one logged objective. Use your weekly Streak Shield to protect it on busy days.</p>
+        <div class="flex items-center justify-between rounded-2xl bg-slatecard border border-slateborder px-3 py-2.5">
+          <span class="text-[11px] font-bold text-slate-400">Current streak</span>
+          <span id="streakInfoCount" class="text-xs font-extrabold text-tamber">0 days</span>
+        </div>
+        <button id="streakInfoOkBtn" type="button" class="w-full py-3 rounded-2xl bg-tcyan text-obsidian font-extrabold text-sm tap-spring">Got it</button>
+      </div>
+    </div>
+
     <!-- Streak Shield Modal -->
     <div id="shieldModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
       <div class="w-full max-w-[380px] rounded-3xl bg-slatehud border border-slateborder p-5 shadow-2xl space-y-3.5">
@@ -339,6 +363,7 @@
     const XP_FITNESS = 35;
     const XP_QUEST = 30;
     const XP_DATE = 25;
+    const XP_CUSTOM = 25;
     const XP_PER_LEVEL = 250;
     const SPRITES = {
       neutral: './avatars/alen-neutral.webp?v=7',
@@ -349,9 +374,9 @@
     const JOG_OPTIONS = [3, 5, 8, 10];
     const GYM_OPTIONS = ['Push', 'Pull', 'Legs', 'Full Body', 'Active Rest'];
     const QUEST_DEFS = [
-      { id: 'coby', label: 'Walk Coby', sub: 'Morning or evening loop', icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-2 1-3.5 2.5-4L6 4l3 1.5h4L16 4l-.5 3C17 8 18 9.5 18 11v3.5c0 2-1.5 3.5-3.5 3.5h-5C7.5 18 6 16.5 6 14.5V14l-2-1v-2Z"/><circle cx="9.5" cy="11" r=".6" fill="#fbbf24"/><circle cx="14.5" cy="11" r=".6" fill="#fbbf24"/><path d="M11 13.5h2l-1 1.2Z" fill="#fbbf24"/><path d="M18 13c1.5 0 2.5-1 2.5-2.5"/></svg>` },
-      { id: 'mia', label: 'Mia Time', sub: 'Unplugged dad minutes', icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 10h.01M15.5 10h.01" stroke-width="2.6"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M12 3c-.5 1.5.5 2.5 1.5 2.5"/></svg>` },
-      { id: 'kayla', label: 'Kayla Check-in', sub: 'Intentional moment / text', icon: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="#facc15" stroke="#facc15" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10-7.5 10Z"/></svg>` },
+      { id: 'coby', label: 'Walk Coby', sub: 'Morning or evening loop', icon: `<img src="./avatars/icon-coby.png?v=9" alt="" class="quest-pixel-icon" draggable="false" />` },
+      { id: 'mia', label: 'Mia Time', sub: 'Unplugged dad minutes', icon: `<img src="./avatars/icon-mia.png?v=9" alt="" class="quest-pixel-icon" draggable="false" />` },
+      { id: 'kayla', label: 'Kayla Check-in', sub: 'Intentional moment / text', icon: `<img src="./avatars/icon-kayla.png?v=9" alt="" class="quest-pixel-icon" draggable="false" />` },
     ];
 
     function dateKeyOf(d) {
@@ -387,6 +412,7 @@
         quests: { coby: false, mia: false, kayla: false },
         shieldUsed: false,
         dateLogged: false, // date-night XP bonus granted on this day
+        customWorkouts: [], // [{ id, name, done }] custom workout goals for this day
       };
     }
 
@@ -404,11 +430,16 @@
     function normalizeDay(d) {
       const base = emptyDay();
       if (!d || typeof d !== 'object') return base;
-      base.jogKm = JOG_OPTIONS.includes(Number(d.jogKm)) ? Number(d.jogKm) : null;
+      const km = Number(d.jogKm);
+      base.jogKm = Number.isFinite(km) && km > 0 && km <= 200 ? Math.round(km * 10) / 10 : null;
       base.gymSplit = GYM_OPTIONS.includes(d.gymSplit) ? d.gymSplit : null;
       ['coby', 'mia', 'kayla'].forEach(q => { base.quests[q] = !!(d.quests && d.quests[q]); });
       base.shieldUsed = !!d.shieldUsed;
       base.dateLogged = !!d.dateLogged;
+      base.customWorkouts = (Array.isArray(d.customWorkouts) ? d.customWorkouts : [])
+        .filter(w => w && typeof w.name === 'string' && w.name.trim())
+        .slice(0, 20)
+        .map((w, i) => ({ id: String(w.id || `cw${i}`), name: w.name.trim().slice(0, 40), done: !!w.done }));
       return base;
     }
 
@@ -444,6 +475,10 @@
       return state.days[k];
     }
 
+    function getCustomWorkouts(day) {
+      return day && Array.isArray(day.customWorkouts) ? day.customWorkouts : [];
+    }
+
     function getDayCompletion(day) {
       if (!day) return { done: 0, total: 5, pct: 0 };
       let done = 0;
@@ -452,7 +487,9 @@
       if (day.quests?.coby) done++;
       if (day.quests?.mia) done++;
       if (day.quests?.kayla) done++;
-      const total = 5;
+      const customs = getCustomWorkouts(day);
+      done += customs.filter(w => w.done).length;
+      const total = 5 + customs.length;
       const pct = Math.round((done / total) * 100);
       return { done, total, pct };
     }
@@ -482,6 +519,7 @@
         if (d.gymSplit) { gymSessions += 1; xp += XP_FITNESS; }
         ['coby', 'mia', 'kayla'].forEach(q => { if (d.quests && d.quests[q]) xp += XP_QUEST; });
         if (d.dateLogged) xp += XP_DATE;
+        getCustomWorkouts(d).forEach(w => { if (w.done) xp += XP_CUSTOM; });
       });
       const level = Math.floor(xp / XP_PER_LEVEL) + 1;
       const xpInLevel = xp % XP_PER_LEVEL;
@@ -624,6 +662,8 @@
       const sprite = SPRITES[getAvatarState()];
       const meta = getStatusMeta();
       const milestones = [25, 50, 75, 100];
+      const customs = getCustomWorkouts(today);
+      const customJog = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
 
       return `
         <!-- Operator Status & Progress Card (Compact Above-the-Fold) -->
@@ -665,7 +705,7 @@
         <section class="rounded-3xl bg-slatehud border border-slateborder/80 p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-mono font-extrabold uppercase tracking-wider text-tcyanbright">Fitness Core</h2>
-            <span class="text-[11px] font-mono text-slate-400">${(today.jogKm ? 1 : 0) + (today.gymSplit ? 1 : 0)}/2 logged</span>
+            <span class="text-[11px] font-mono text-slate-400">${(today.jogKm ? 1 : 0) + (today.gymSplit ? 1 : 0) + customs.filter(w => w.done).length}/${2 + customs.length} logged</span>
           </div>
 
           <div>
@@ -679,6 +719,13 @@
                   </button>
                 `;
               }).join('')}
+            </div>
+            <div class="mt-2 flex items-center gap-2">
+              <button id="customJogBtn" type="button" class="tap-spring px-3 py-1.5 rounded-full border text-[11px] font-mono font-extrabold ${customJog ? 'bg-tcyan text-obsidian border-tcyanbright glow-cyan' : 'bg-slatecard text-tcyanbright border-tcyan/40'}">${customJog ? `${today.jogKm}K ✓` : '+ Custom'}</button>
+              <div id="customJogBox" class="hidden flex-1 flex items-center gap-1.5">
+                <input id="customJogInput" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" placeholder="km, e.g. 6" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slatecard border border-slateborder text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
+                <button id="customJogLogBtn" type="button" class="tap-spring px-3 py-1.5 rounded-xl bg-tcyan text-obsidian text-[11px] font-extrabold">Log</button>
+              </div>
             </div>
           </div>
 
@@ -695,6 +742,25 @@
               }).join('')}
             </div>
           </div>
+
+          <div>
+            <p class="text-[11px] font-bold text-slate-300 mb-2">Custom Workouts</p>
+            <div class="flex items-center gap-2">
+              <input id="customWorkoutInput" type="text" maxlength="40" placeholder="Add custom workout for today..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs text-white placeholder-slate-500 focus:outline-none focus:border-tcyan" />
+              <button id="customWorkoutAddBtn" type="button" class="tap-spring shrink-0 px-3.5 py-2 rounded-xl bg-tcyan text-obsidian text-xs font-extrabold">+ Add</button>
+            </div>
+            ${customs.length ? `
+              <div class="mt-2 space-y-1.5">
+                ${customs.map(w => `
+                  <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl border ${w.done ? 'bg-tcyan/15 border-tcyan' : 'bg-slatecard border-slateborder'}">
+                    <button data-custom-toggle="${escapeHtml(w.id)}" type="button" aria-label="${w.done ? 'Mark not done' : 'Mark done'}" class="custom-toggle tap-spring w-6 h-6 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${w.done ? 'bg-tcyanbright text-obsidian' : 'bg-obsidian border border-slateborder text-transparent'}">✓</button>
+                    <span class="flex-1 min-w-0 text-xs font-bold truncate ${w.done ? 'text-cyan-200 line-through decoration-tcyan/60' : 'text-white'}">${escapeHtml(w.name)}</span>
+                    <button data-custom-delete="${escapeHtml(w.id)}" type="button" aria-label="Delete ${escapeHtml(w.name)}" class="custom-delete tap-spring w-6 h-6 shrink-0 rounded-full text-slate-400 flex items-center justify-center text-sm font-bold">×</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
         </section>
 
         <!-- Core Quests (3 Simple Rows) -->
@@ -709,7 +775,7 @@
             return `
               <button data-quest="${q.id}" class="quest-btn tap-spring w-full flex items-center justify-between px-3 py-2.5 rounded-2xl border text-left ${checked ? 'bg-tcyan/15 border-tcyan text-white' : 'bg-slatecard border-slateborder text-slate-200'}">
                 <div class="flex items-center gap-3">
-                  <span class="w-7 h-7 shrink-0 flex items-center justify-center">${q.icon}</span>
+                  <span class="w-[42px] h-[42px] shrink-0 flex items-center justify-center">${q.icon}</span>
                   <div>
                     <p class="text-sm font-extrabold leading-tight ${checked ? 'text-cyan-200' : 'text-white'}">${q.label}</p>
                     <p class="text-[11px] text-slate-400">${q.sub}</p>
@@ -748,6 +814,79 @@
           saveState();
           if (wasSame) showToast(`${split} removed`);
           else triggerCelebration(`${split} logged${fresh ? ` · +${XP_FITNESS} XP` : ''}`);
+          render();
+        });
+      });
+
+      // Custom jog distance (+ Custom pill)
+      const customJogBtn = document.getElementById('customJogBtn');
+      const customJogBox = document.getElementById('customJogBox');
+      const customJogInput = document.getElementById('customJogInput');
+      const logCustomJog = () => {
+        const km = Math.round(Number(customJogInput.value) * 10) / 10;
+        if (!Number.isFinite(km) || km <= 0 || km > 200) { showToast('Enter a distance in km'); customJogInput.focus(); return; }
+        const today = getTodayData();
+        const fresh = !today.jogKm;
+        today.jogKm = km;
+        saveState();
+        triggerCelebration(`${km}K jog logged${fresh ? ` · +${XP_FITNESS} XP` : ''}`);
+        render();
+      };
+      if (customJogBtn) {
+        customJogBtn.addEventListener('click', () => {
+          const today = getTodayData();
+          const isCustom = !!today.jogKm && !JOG_OPTIONS.includes(today.jogKm);
+          if (isCustom) {
+            const km = today.jogKm;
+            today.jogKm = null;
+            saveState();
+            showToast(`${km}K jog removed`);
+            render();
+            return;
+          }
+          customJogBox.classList.toggle('hidden');
+          if (!customJogBox.classList.contains('hidden')) customJogInput.focus();
+        });
+        document.getElementById('customJogLogBtn').addEventListener('click', logCustomJog);
+        customJogInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); logCustomJog(); } });
+      }
+
+      // Custom workouts for today
+      const cwInput = document.getElementById('customWorkoutInput');
+      const addCustomWorkout = () => {
+        const name = (cwInput.value || '').trim().slice(0, 40);
+        if (!name) { cwInput.focus(); return; }
+        const today = getTodayData();
+        if (!Array.isArray(today.customWorkouts)) today.customWorkouts = [];
+        today.customWorkouts.push({ id: `cw${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`, name, done: false });
+        saveState();
+        showToast(`Added: ${name}`);
+        render();
+        const again = document.getElementById('customWorkoutInput');
+        if (again) again.focus();
+      };
+      if (cwInput) {
+        document.getElementById('customWorkoutAddBtn').addEventListener('click', addCustomWorkout);
+        cwInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustomWorkout(); } });
+      }
+      document.querySelectorAll('.custom-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const today = getTodayData();
+          const w = getCustomWorkouts(today).find(x => x.id === btn.dataset.customToggle);
+          if (!w) return;
+          w.done = !w.done;
+          saveState();
+          if (w.done) triggerCelebration(`${w.name} done · +${XP_CUSTOM} XP`);
+          render();
+        });
+      });
+      document.querySelectorAll('.custom-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const today = getTodayData();
+          const w = getCustomWorkouts(today).find(x => x.id === btn.dataset.customDelete);
+          today.customWorkouts = getCustomWorkouts(today).filter(x => x.id !== btn.dataset.customDelete);
+          saveState();
+          if (w) showToast(`Removed: ${w.name}`);
           render();
         });
       });
@@ -1014,6 +1153,17 @@
     }
     function openShieldModal() { renderShieldModal(); document.getElementById('shieldModal').classList.remove('hidden'); }
     function closeShieldModal() { document.getElementById('shieldModal').classList.add('hidden'); }
+
+    function openStreakInfoModal() {
+      const n = computeStreak();
+      document.getElementById('streakInfoCount').textContent = `${n} ${n === 1 ? 'day' : 'days'}`;
+      document.getElementById('streakInfoModal').classList.remove('hidden');
+    }
+    function closeStreakInfoModal() { document.getElementById('streakInfoModal').classList.add('hidden'); }
+    document.getElementById('streakPill').addEventListener('click', openStreakInfoModal);
+    document.getElementById('closeStreakInfoModal').addEventListener('click', closeStreakInfoModal);
+    document.getElementById('streakInfoOkBtn').addEventListener('click', closeStreakInfoModal);
+    document.getElementById('streakInfoModal').addEventListener('click', (e) => { if (e.target.id === 'streakInfoModal') closeStreakInfoModal(); });
 
     document.getElementById('shieldBtn').addEventListener('click', openShieldModal);
     document.getElementById('closeShieldModal').addEventListener('click', closeShieldModal);
