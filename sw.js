@@ -1,5 +1,5 @@
 // Service worker for "Alen, Deploy Log": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-163500';
+const SW_VERSION = 'v20261222-164000';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -10,9 +10,9 @@ const SHELL_ASSETS = [
   './apple-touch-icon.png',
   './favicon.png',
   './avatars/birthday-flork.png',
-  './avatars/icon-coby.png?v=9',
-  './avatars/icon-mia.png?v=9',
-  './avatars/icon-kayla.png?v=9',
+  './avatars/icon-coby.png?v=10',
+  './avatars/icon-mia.png?v=10',
+  './avatars/icon-kayla.png?v=10',
 ];
 
 self.addEventListener('install', (event) => {
