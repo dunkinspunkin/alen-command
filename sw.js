@@ -1,5 +1,5 @@
-// Service worker for "Alen, Tactical Hub": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-144000';
+// Service worker for "Alen, Deploy Log": seamless auto-updates + Web Push notifications.
+const SW_VERSION = 'v20261222-151500';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -63,7 +63,7 @@ self.addEventListener('push', (event) => {
       data = { body: event.data.text() };
     }
   }
-  const title = data.title || 'Alen, Tactical Hub';
+  const title = data.title || 'Alen, Deploy Log';
   const options = {
     body: data.body || '',
     icon: './icon-192.png',
