@@ -528,6 +528,8 @@
     html[data-theme="dark"] .ground-shadow { background: rgba(0, 0, 0, 0.35); }
     html[data-theme="dark"] .dex-locked img { filter: brightness(0) invert(1) opacity(0.28); }
     html[data-theme="dark"] #avatarStage { box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5); }
+  
+    html.dark .text-\[\#C2410C\] { color: #FDBA74 !important; }
   </style>
 </head>
 <body>
@@ -708,6 +710,19 @@
             <input id="profileWeightInput" type="number" inputmode="decimal" min="50" max="500" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
           </label>
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="block">
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Age</span>
+            <input id="profileAgeInput" type="number" inputmode="numeric" min="13" max="90" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+          </label>
+          <div>
+            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Sex (for burn estimate)</span>
+            <div id="profileSexPills" class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-sex="male" class="sex-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Male</button>
+              <button type="button" data-sex="female" class="sex-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border">Female</button>
+            </div>
+          </div>
+        </div>
         <div>
           <span class="text-[10px] font-bold text-charcoal/60 block mb-1">Activity Level</span>
           <div id="profileActivityPills" class="grid grid-cols-4 gap-1.5">
@@ -740,18 +755,14 @@
         <p class="text-xs text-charcoal/70">Choose the Daily Goals for this day. On that day, the Goal Tracker adjusts to this plan automatically.</p>
         <div>
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[10px] font-bold text-charcoal/60">Daily Goals (1-6)</span>
+            <span class="text-[10px] font-bold text-charcoal/60">Daily Goals (0-6)</span>
             <span id="dayPlanGoalCount" class="text-[10px] font-bold text-charcoal/45"></span>
           </div>
           <div id="dayPlanGoalsList" class="space-y-2"></div>
           <button id="dayPlanAddGoalBtn" type="button" class="mt-2 w-full py-2 rounded-2xl bg-sage/80 border border-tealcourt/25 text-tealdark text-xs font-extrabold tap-spring">+ Add Goal</button>
           <div id="dayPlanSuggestions" class="mt-2"></div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <label class="block">
-            <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">💧 Water glasses goal (4-16)</span>
-            <input id="dayPlanWaterInput" type="number" inputmode="numeric" min="4" max="16" step="1" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
-          </label>
+        <div>
           <label class="block">
             <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">🔥 Calorie target (optional)</span>
             <input id="dayPlanKcalInput" type="number" inputmode="numeric" min="500" max="6000" step="10" placeholder="Profile target" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-cream text-sm font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
@@ -836,11 +847,13 @@
     const DEFAULT_SHOWS = [];
 
     function createEmptyDay(plan) {
-      const planned = plan && Array.isArray(plan.goals) ? plan.goals.map(g => String(g).trim()).filter(Boolean) : [];
+      const hasPlan = !!(plan && Array.isArray(plan.goals));
+      const planned = hasPlan ? plan.goals.map(g => String(g).trim()).filter(Boolean) : [];
       return {
         meals: JSON.parse(JSON.stringify(DEFAULT_MEALS)),
-        water: 0, // out of the day's water goal (8 by default)
-        goals: planned.length ? goalsFromLabels(planned, []) : JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+        water: 0,
+        workouts: [],
+        goals: hasPlan ? goalsFromLabels(planned, []) : JSON.parse(JSON.stringify(DEFAULT_GOALS)),
         mealLogs: { breakfast: [], lunch: [], dinner: [], snacks: [] },
       };
     }
@@ -928,17 +941,14 @@
     }
 
     function getDayStats(dayData, key = getTodayKey()) {
-      const mealsTotal = 4;
-      const waterTarget = getWaterTarget(key);
-      const goalsList = Array.isArray(dayData.goals) && dayData.goals.length ? dayData.goals : DEFAULT_GOALS;
-      const goalsTotal = goalsList.length;
-      const mealsDone = (dayData.meals || []).filter(m => m.logged).length;
-      const waterDone = Math.min(waterTarget, Math.max(0, dayData.water || 0));
-      const goalsDone = goalsList.filter(g => g.done).length;
-      const totalDone = mealsDone + waterDone + goalsDone;
-      const totalMax = mealsTotal + waterTarget + goalsTotal;
-      const pct = Math.min(100, Math.round((totalDone / totalMax) * 100));
-      return { mealsDone, waterDone, goalsDone, mealsTotal, waterTarget, goalsTotal, totalDone, totalMax, pct, tapsLeft: Math.max(0, totalMax - totalDone) };
+      // Daily goals = planned goals + logged workouts (meals and calories are an optional add-on, not counted).
+      const goalsList = Array.isArray(dayData.goals) ? dayData.goals : DEFAULT_GOALS;
+      const workouts = Array.isArray(dayData.workouts) ? dayData.workouts : [];
+      const goalsTotal = goalsList.length + workouts.length;
+      const goalsDone = goalsList.filter(g => g && g.done).length + workouts.filter(w => w && w.done).length;
+      const restDay = goalsTotal === 0;
+      const pct = goalsTotal ? Math.min(100, Math.round((goalsDone / goalsTotal) * 100)) : 0;
+      return { goalsDone, goalsTotal, workoutsTotal: workouts.length, restDay, totalDone: goalsDone, totalMax: goalsTotal, pct, tapsLeft: Math.max(0, goalsTotal - goalsDone) };
     }
 
     function triggerCelebration(msg = 'Nice! ✨') {
@@ -1097,7 +1107,7 @@
     // =========================================================================
     // PROFILE, DAILY TARGETS & PER-DAY GOAL PLANS
     // =========================================================================
-    const DEFAULT_PROFILE = { heightFt: 5, heightIn: 9, weightLbs: 165, activity: 'active', goal: 'maintain' };
+    const DEFAULT_PROFILE = { heightFt: 5, heightIn: 9, weightLbs: 165, age: 31, sex: 'male', activity: 'active', goal: 'maintain' };
     // Body goals: maintenance calories (existing calibrated model) adjusted per goal.
     const BODY_GOALS = {
       lose: { label: 'Lose Weight', short: 'Lose Weight', kcal: 1900 / 2200, note: 'Healthy deficit: about 15% below maintenance (never under 1,500 kcal), with higher protein to protect muscle and tighter carbs & sugar.' },
@@ -1129,6 +1139,8 @@
       p.heightFt = Math.min(7, Math.max(3, Math.round(Number(p.heightFt) || 5)));
       p.heightIn = Math.min(11, Math.max(0, Math.round(Number(p.heightIn) || 0)));
       p.weightLbs = Math.min(500, Math.max(50, Math.round(Number(p.weightLbs) || 105)));
+      p.age = Math.min(90, Math.max(13, Math.round(Number(p.age) || 31)));
+      if (p.sex !== 'female') p.sex = 'male';
       if (!ACTIVITY_LEVELS[p.activity]) p.activity = 'active';
       if (!BODY_GOALS[p.goal]) p.goal = 'maintain'; // older saves had no goal: default to Maintain
       st.profile = p;
@@ -1250,10 +1262,10 @@
       const day = state.days[key];
       if (!day) return;
       const plan = getDayPlan(key);
-      if (plan && Array.isArray(plan.goals) && plan.goals.length) {
+      if (plan && Array.isArray(plan.goals)) {
         const labels = plan.goals.map(g => String(g).trim()).filter(Boolean);
         const cur = (day.goals || []).map(g => g.label);
-        if (labels.length && (cur.length !== labels.length || cur.some((l, i) => l !== labels[i]))) {
+        if (cur.length !== labels.length || cur.some((l, i) => l !== labels[i])) {
           day.goals = goalsFromLabels(labels, day.goals);
         }
       } else if (removedPlan && Array.isArray(removedPlan.goals)) {
@@ -1269,7 +1281,6 @@
       const p = getDayPlan(key);
       if (!p) return '';
       const parts = [];
-      if (getWaterTarget(key) !== DEFAULT_WATER_TARGET) parts.push('💧 ' + getWaterTarget(key) + ' glasses');
       if (Number(p.kcalTarget) > 0) parts.push('🔥 ' + fmtNum(Number(p.kcalTarget)) + ' kcal target');
       return parts.join(' · ');
     }
@@ -2055,6 +2066,7 @@
         main.innerHTML = renderTodayView();
         startAvatarLoop();
         bindTodayEvents();
+        bindWorkoutEvents();
         updatePartnerUI();
         bindPokedexButtons();
         applyBirthdayLocks();
@@ -2074,8 +2086,7 @@
       const mode = getAvatarState();
       const meta = getAvatarMeta(mode);
 
-      const mealsPct = Math.round((stats.mealsDone / 4) * 100);
-      const waterPct = Math.round((stats.waterDone / stats.waterTarget) * 100);
+      const mealsPct = Math.round(((todayData.meals || []).filter(m => m.logged).length / 4) * 100);
       const goalsPct = stats.goalsTotal ? Math.round((stats.goalsDone / stats.goalsTotal) * 100) : 0;
 
       const milestones = [25, 50, 75, 100];
@@ -2091,7 +2102,7 @@
               ${meta.badge}
             </span>
             <span id="dailyGoalsCount" class="text-xs font-extrabold text-tealcourt">
-              ${stats.totalDone} of ${stats.totalMax} daily goals
+              ${stats.restDay ? 'Rest day' : stats.totalDone + ' of ' + stats.totalMax + ' daily goals'}
             </span>
           </div>
 
@@ -2145,14 +2156,20 @@
             </div>
 
             <p class="mt-2 text-center text-xs font-bold ${stats.tapsLeft === 0 ? 'text-tealcourt' : 'text-charcoal/70'}">
-              ${stats.tapsLeft === 0
+              ${stats.restDay
+                ? 'Rest day, no goals planned yet'
+                : stats.tapsLeft === 0
                 ? 'Champion run! All ' + stats.totalMax + ' daily goals completed! 🏆'
                 : `${stats.tapsLeft} ${stats.tapsLeft === 1 ? 'goal' : 'goals'} left for today!`}
             </p>
           </div>
         </section>
 
-        ${renderMacroCard(todayData)}
+        ${renderWorkoutsCard(todayData)}
+
+        ${renderCalorieAddonToggle()}
+
+        ${(calorieAddonOn() || isBirthday()) ? `        ${renderMacroCard(todayData).replace('<p id="macroGoalHint"', renderBurnSummary(todayData) + '<p id="macroGoalHint"')}
 
         <!-- Meals Tracker -->
         <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
@@ -2161,7 +2178,7 @@
               <span class="w-8 h-8 rounded-xl bg-peach/20 flex items-center justify-center text-base">🥗</span>
               <div>
                 <h2 class="text-sm font-extrabold text-charcoal">Meals</h2>
-                <p class="text-[11px] font-medium text-charcoal/55">${stats.mealsDone} of 4 logged</p>
+                <p class="text-[11px] font-medium text-charcoal/55">${(todayData.meals || []).filter(m => m.logged).length} of 4 logged</p>
               </div>
             </div>
             <span class="text-xs font-extrabold text-peach">${mealsPct}%</span>
@@ -2174,33 +2191,7 @@
           </div>
         </section>
 
-        <!-- Hydration Tracker (8 Glasses) -->
-        <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-tealcourt/15 flex items-center justify-center text-base">💧</span>
-              <div>
-                <h2 class="text-sm font-extrabold text-charcoal">Hydration</h2>
-                <p class="text-[11px] font-medium text-charcoal/55">${stats.waterDone} of ${stats.waterTarget} glasses (${stats.waterDone * 250}ml)</p>
-              </div>
-            </div>
-            <span class="text-xs font-extrabold text-tealcourt">${waterPct}%</span>
-          </div>
-          <div class="h-2.5 w-full bg-cream rounded-full overflow-hidden border border-sage/60">
-            <div class="bar-fill h-full rounded-full bg-tealcourt" style="width: ${waterPct}%"></div>
-          </div>
-          <div class="grid grid-cols-4 gap-2">
-            ${Array.from({ length: stats.waterTarget }).map((_, i) => {
-              const filled = i < stats.waterDone;
-              return `
-                <button data-water-idx="${i}" class="water-btn tap-spring py-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 ${filled ? 'bg-tealcourt/15 border-tealcourt text-tealdark' : 'bg-cream border-sage text-charcoal/35'}">
-                  <span class="text-lg">${filled ? '💧' : '🥛'}</span>
-                  <span class="text-[10px] font-bold">#${i + 1}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </section>
+        ` : ''}
 
         <!-- Daily Self-Improvement Goals -->
         <section class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
@@ -2218,6 +2209,11 @@
             <div class="bar-fill h-full rounded-full bg-ball" style="width: ${goalsPct}%"></div>
           </div>
           <div class="space-y-2">
+            ${todayData.goals.length === 0 ? `
+              <div id="restDayState" class="rounded-2xl border border-dashed border-tealcourt/40 bg-sage/30 px-3 py-4 text-center space-y-2">
+                <p class="text-xs font-bold text-charcoal/70">${(todayData.workouts || []).length ? 'Rest day, no daily goals planned' : 'Rest day, no goals planned yet'}</p>
+                <button type="button" id="restDayPlanBtn" class="tap-spring px-3.5 py-1.5 rounded-full bg-tealcourt text-white text-[11px] font-extrabold shadow-sm">Plan Goals</button>
+              </div>` : ''}
             ${todayData.goals.map((g, idx) => `
               <button data-goal-idx="${idx}" class="goal-btn tap-spring w-full flex items-center justify-between gap-2 p-3 rounded-2xl border text-left ${g.done ? 'bg-ball/20 border-ball text-charcoal' : 'bg-cream border-sage text-charcoal'}">
                 <span class="flex items-center gap-2.5 min-w-0">${pillarIconHtml(g.label, 26)}<span class="text-xs font-bold ${g.done ? 'line-through opacity-70' : ''}">${escapeHtml(g.label)}</span></span>
@@ -2278,21 +2274,6 @@
         });
       });
 
-      document.querySelectorAll('.water-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.waterIdx);
-          const todayData = getTodayData();
-          const newVal = (idx + 1 === todayData.water) ? idx : idx + 1;
-          const increased = newVal > todayData.water;
-          todayData.water = newVal;
-          saveState();
-          if (increased) {
-            triggerCelebration('Hydrated! (' + todayData.water + '/' + getWaterTarget(getTodayKey()) + ') 💧');
-          }
-          render();
-        });
-      });
-
       document.querySelectorAll('.goal-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           if (isBirthday()) { birthdayLockedNotice(); return; }
@@ -2309,6 +2290,9 @@
 
       const editProfileBtn = document.getElementById('editProfileBtn');
       if (editProfileBtn) editProfileBtn.addEventListener('click', openProfileModal);
+
+      const restPlanBtn = document.getElementById('restDayPlanBtn');
+      if (restPlanBtn) restPlanBtn.addEventListener('click', () => openDayPlanModal(getTodayKey()));
 
       const editGoalsBtn = document.getElementById('openGoalModalBtn');
       if (editGoalsBtn) {
@@ -2363,7 +2347,8 @@
       const stats = getDayStats(d, key);
       const mealsChecked = (d.meals || []).some(m => m.logged);
       const goalsChecked = (d.goals || []).some(g => g.done);
-      const hasRecord = logs.length > 0 || (d.water || 0) > 0 || mealsChecked || goalsChecked;
+      const workoutsDone = (d.workouts || []).some(w => w && w.done);
+      const hasRecord = logs.length > 0 || mealsChecked || goalsChecked || workoutsDone;
       if (!hasRecord) return null;
       const totals = sumItems(logs);
       const ms = getMacroStatus(d, key);
@@ -2371,8 +2356,7 @@
         key, day: d, logs, stats, totals,
         hasFood: logs.length > 0,
         level: logs.length > 0 ? ms.overall : null,
-        water: Math.min(getWaterTarget(key), Math.max(0, d.water || 0)),
-        waterTarget: getWaterTarget(key),
+        burned: burnedKcalForDay(d),
       };
     }
 
@@ -2391,7 +2375,7 @@
         daysLogged: logged.length,
         avgCalories: avg(withFood, x => x.sum.totals.calories),
         avgMacros,
-        totalWater: logged.reduce((a, x) => a + x.sum.water, 0),
+        totalBurned: logged.reduce((a, x) => a + (x.sum.burned || 0), 0),
         goalsPct: goalsMax ? Math.round((goalsDone / goalsMax) * 100) : null,
         goalsDone, goalsMax,
         counts: {
@@ -2448,7 +2432,6 @@
         (mealsHtml || '<p class="text-[11px] font-semibold text-charcoal/55">No foods logged on this day.</p>') +
         '<div class="grid grid-cols-3 gap-1.5">' + macrosHtml + '</div>' +
         '<div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-bold text-charcoal/75">' +
-          '<span>💧 Water: ' + sum.water + ' of ' + sum.waterTarget + ' glasses</span>' +
           '<span>✅ Daily goals: ' + sum.stats.totalDone + '/' + sum.stats.totalMax + '</span>' +
         '</div>' +
         '<p class="text-[10px] font-semibold text-charcoal/55">Meals checked: ' + (mealsDone.length ? mealsDone.join(', ') : 'none') + '</p>' +
@@ -2497,7 +2480,6 @@
           '<div class="flex flex-wrap gap-x-3 text-[11px] font-bold text-charcoal/70">' +
             '<span>🔥 ' + (s.hasFood ? fmtNum(s.totals.calories) + ' kcal' : '-') + '</span>' +
             '<span>✅ ' + s.stats.totalDone + '/' + s.stats.totalMax + ' goals</span>' +
-            '<span>💧 ' + s.water + '/' + s.waterTarget + '</span>' +
           '</div>' +
           '<p class="text-[10px] font-semibold text-charcoal/55 truncate">' + (foods ? escapeHtml(foods) : 'No foods logged') + '</p>' +
           '<p class="text-[10px] font-bold text-tealdark">' + (open ? 'Hide details ▲' : 'Tap to see foods & macros ▼') + '</p>' +
@@ -2522,7 +2504,7 @@
           statTile(fmtOrDash(c.avgMacros.protein, 'g'), 'Avg protein') +
           statTile(fmtOrDash(c.avgMacros.carbs, 'g'), 'Avg carbs') +
           statTile(fmtOrDash(c.avgMacros.fat, 'g'), 'Avg fat') +
-          statTile(String(c.totalWater), 'Water glasses', 'bg-sage/60') +
+          statTile(String(c.totalBurned || 0), 'kcal burned', 'bg-sage/60') +
         '</div>' +
         countsRow(c.counts) +
         (c.daysLogged === 0 ? '<p class="text-center text-[11px] font-semibold text-charcoal/55">No days logged in this week yet.</p>' : '') +
@@ -2584,7 +2566,7 @@
         '<div class="grid grid-cols-3 gap-2">' +
           statTile(fmtOrDash(c.avgMacros.sugar, 'g'), 'Avg sugar') +
           statTile(fmtOrDash(c.avgMacros.sodium, 'mg'), 'Avg sodium') +
-          statTile(String(c.totalWater), 'Water glasses', 'bg-sage/60') +
+          statTile(String(c.totalBurned || 0), 'kcal burned', 'bg-sage/60') +
         '</div>' +
         countsRow(c.counts) +
         (c.daysLogged === 0 ? '<p class="text-center text-[11px] font-semibold text-charcoal/55">No days logged in this month yet.</p>' : '') +
@@ -2720,6 +2702,16 @@
       if (ft >= 3 && ft <= 7) p.heightFt = Math.round(ft);
       if (inch >= 0 && inch <= 11 && document.getElementById('profileInInput').value !== '') p.heightIn = Math.round(inch);
       if (w >= 50 && w <= 500) p.weightLbs = Math.round(w);
+      const ageEl = document.getElementById('profileAgeInput');
+      const age = ageEl ? Number(ageEl.value) : NaN;
+      if (age >= 13 && age <= 90) p.age = Math.round(age);
+    }
+
+    function renderProfileSexPills() {
+      document.querySelectorAll('.sex-pill').forEach(b => {
+        const on = b.dataset.sex === (profileDraft.profile.sex === 'female' ? 'female' : 'male');
+        b.className = 'sex-pill tap-spring py-2 rounded-full text-[10px] font-extrabold border ' + (on ? 'bg-tealcourt text-white border-tealcourt' : 'bg-cream text-charcoal/70 border-sage');
+      });
     }
 
     function openProfileModal() {
@@ -2728,6 +2720,8 @@
       document.getElementById('profileFtInput').value = profileDraft.profile.heightFt;
       document.getElementById('profileInInput').value = profileDraft.profile.heightIn;
       document.getElementById('profileWeightInput').value = profileDraft.profile.weightLbs;
+      document.getElementById('profileAgeInput').value = profileDraft.profile.age || 31;
+      renderProfileSexPills();
       document.getElementById('recalcNote').classList.add('hidden');
       renderProfileActivityPills();
       renderProfileGoalPills();
@@ -2740,6 +2734,10 @@
     function bindProfileModalEvents() {
       document.getElementById('closeProfileModal').addEventListener('click', closeProfileModal);
       document.getElementById('profileModal').addEventListener('click', (e) => { if (e.target.id === 'profileModal') closeProfileModal(); });
+      document.querySelectorAll('.sex-pill').forEach(b => b.addEventListener('click', () => {
+        profileDraft.profile.sex = b.dataset.sex;
+        renderProfileSexPills();
+      }));
       document.querySelectorAll('.activity-pill').forEach(b => b.addEventListener('click', () => {
         profileDraft.profile.activity = b.dataset.activity;
         renderProfileActivityPills();
@@ -2768,6 +2766,8 @@
         document.getElementById('profileFtInput').value = DEFAULT_PROFILE.heightFt;
         document.getElementById('profileInInput').value = DEFAULT_PROFILE.heightIn;
         document.getElementById('profileWeightInput').value = DEFAULT_PROFILE.weightLbs;
+        document.getElementById('profileAgeInput').value = DEFAULT_PROFILE.age;
+        renderProfileSexPills();
         document.getElementById('recalcNote').classList.add('hidden');
         renderProfileActivityPills();
         renderProfileGoalPills();
@@ -2796,18 +2796,17 @@
 
     function renderDayPlanGoals() {
       const list = document.getElementById('dayPlanGoalsList');
-      list.innerHTML = dayPlanDraft.goals.map((g, i) => `
+      list.innerHTML = (dayPlanDraft.goals.length ? '' : '<p id="dayPlanRestNote" class="rounded-2xl border border-dashed border-tealcourt/40 bg-sage/30 px-3 py-3 text-center text-xs font-bold text-charcoal/65">Rest day (no daily goals planned)</p>') + dayPlanDraft.goals.map((g, i) => `
         <div class="flex items-center gap-2">
           <span class="w-6 h-6 shrink-0 rounded-full bg-ball/40 text-charcoal text-[10px] font-black flex items-center justify-center">${i + 1}</span>
           <input type="text" data-plan-goal="${i}" value="${escapeHtml(g)}" placeholder="Goal ${i + 1}" class="plan-goal-input flex-1 min-w-0 px-3 py-2 rounded-2xl border border-sage bg-cream text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tealcourt" />
-          <button type="button" data-plan-remove="${i}" aria-label="Remove goal ${i + 1}" class="plan-remove-btn tap-spring w-7 h-7 shrink-0 rounded-full bg-cream border border-sage text-charcoal/50 text-xs font-black flex items-center justify-center ${dayPlanDraft.goals.length <= 1 ? 'opacity-30' : ''}">×</button>
+          <button type="button" data-plan-remove="${i}" aria-label="Remove goal ${i + 1}" class="plan-remove-btn tap-spring w-7 h-7 shrink-0 rounded-full bg-cream border border-sage text-charcoal/50 text-xs font-black flex items-center justify-center ">×</button>
         </div>`).join('');
       list.querySelectorAll('.plan-goal-input').forEach(inp => inp.addEventListener('input', () => {
         dayPlanDraft.goals[Number(inp.dataset.planGoal)] = inp.value;
         renderDayPlanSuggestions();
       }));
       list.querySelectorAll('.plan-remove-btn').forEach(b => b.addEventListener('click', () => {
-        if (dayPlanDraft.goals.length <= 1) { showToast('Keep at least 1 goal'); return; }
         dayPlanDraft.goals.splice(Number(b.dataset.planRemove), 1);
         renderDayPlanGoals();
       }));
@@ -2840,10 +2839,9 @@
     }
 
     function updateDayPlanNote() {
-      const n = dayPlanDraft.goals.length;
-      const w = Math.min(16, Math.max(4, Math.round(Number(document.getElementById('dayPlanWaterInput').value) || DEFAULT_WATER_TARGET)));
+      const n = dayPlanDraft.goals.map(g => String(g).trim()).filter(Boolean).length;
       document.getElementById('dayPlanGoalCount').textContent = n + (n === 1 ? ' goal' : ' goals');
-      document.getElementById('dayPlanTotalNote').textContent = '4 meals · ' + w + ' water · ' + n + (n === 1 ? ' goal' : ' goals') + ' = ' + (4 + w + n) + ' daily goals that day';
+      document.getElementById('dayPlanTotalNote').textContent = n === 0 ? 'Rest day · 0 daily goals planned' : n + (n === 1 ? ' daily goal' : ' daily goals') + ' planned (workouts you log also count)';
     }
 
     function openDayPlanModal(key) {
@@ -2851,13 +2849,12 @@
       dayPlanKey = key;
       const plan = getDayPlan(key);
       let goals;
-      if (plan && Array.isArray(plan.goals) && plan.goals.length) goals = plan.goals.slice();
-      else if (key === getTodayKey() && state.days[key] && Array.isArray(state.days[key].goals) && state.days[key].goals.length) goals = state.days[key].goals.map(g => g.label);
+      if (plan && Array.isArray(plan.goals)) goals = plan.goals.slice();
+      else if (key === getTodayKey() && state.days[key] && Array.isArray(state.days[key].goals)) goals = state.days[key].goals.map(g => g.label);
       else goals = defaultGoalLabels();
       dayPlanDraft = { goals, waterTarget: getWaterTarget(key), kcalTarget: plan && Number(plan.kcalTarget) > 0 ? Number(plan.kcalTarget) : '' };
       const isToday = key === getTodayKey();
       document.getElementById('dayPlanTitle').textContent = (plan ? 'Edit Plan for ' : 'Plan Goals for ') + (isToday ? 'Today' : planDateLabel(key));
-      document.getElementById('dayPlanWaterInput').value = dayPlanDraft.waterTarget;
       const kcalInput = document.getElementById('dayPlanKcalInput');
       kcalInput.value = dayPlanDraft.kcalTarget;
       kcalInput.placeholder = 'Profile target';
@@ -2878,22 +2875,18 @@
         const inputs = document.querySelectorAll('.plan-goal-input');
         if (inputs.length) inputs[inputs.length - 1].focus();
       });
-      document.getElementById('dayPlanWaterInput').addEventListener('input', updateDayPlanNote);
       document.getElementById('saveDayPlanBtn').addEventListener('click', () => {
         const goals = dayPlanDraft.goals.map(g => String(g).trim()).filter(Boolean).slice(0, MAX_PLAN_GOALS);
-        if (!goals.length) { showToast('Add at least 1 goal'); return; }
-        let water = Math.round(Number(document.getElementById('dayPlanWaterInput').value));
-        if (!(water >= 4 && water <= 16)) water = DEFAULT_WATER_TARGET;
         const kcalRaw = document.getElementById('dayPlanKcalInput').value.trim();
         const kcal = kcalRaw === '' ? null : Math.round(Number(kcalRaw));
         if (kcal !== null && !(kcal >= 500 && kcal <= 6000)) { showToast('Calorie target should be 500-6,000'); return; }
         if (!state.dayPlans) state.dayPlans = {};
-        state.dayPlans[dayPlanKey] = { goals, waterTarget: water, kcalTarget: kcal };
+        state.dayPlans[dayPlanKey] = { goals, kcalTarget: kcal };
         if (dayPlanKey === getTodayKey()) getTodayData();
         applyPlanToDay(dayPlanKey);
         saveState();
         closeDayPlanModal();
-        showToast('Plan saved for ' + (dayPlanKey === getTodayKey() ? 'today' : planDateLabel(dayPlanKey)) + '! 🗓️');
+        showToast(goals.length ? 'Plan saved for ' + (dayPlanKey === getTodayKey() ? 'today' : planDateLabel(dayPlanKey)) + '! 🗓️' : 'Rest day saved for ' + (dayPlanKey === getTodayKey() ? 'today' : planDateLabel(dayPlanKey)) + ' 😌');
         render();
       });
       document.getElementById('resetDayPlanBtn').addEventListener('click', () => {
@@ -2973,7 +2966,7 @@
     const MAX_REMINDERS = 12;
     const REMINDER_DEFAULTS = [
       { id: 'morning', label: 'Morning Kickoff', emoji: '🌅', time: '07:00', enabled: true, body: 'Good morning, Alen! Plan your work, workout, and family time today.' },
-      { id: 'midday', label: 'Midday Fuel & Water', emoji: '💧', time: '12:30', enabled: true, body: 'Midday check-in! Log lunch and keep your water glasses going.' },
+      { id: 'midday', label: 'Midday Fuel', emoji: '💧', time: '12:30', enabled: true, body: 'Midday check-in! Log lunch and check your progress for today.' },
       { id: 'evening', label: 'Evening Family Check-in', emoji: '🌙', time: '19:30', enabled: true, body: 'Evening time for Kayla, Mia, and Coby. Check off your remaining goals.' },
     ];
 
@@ -3687,6 +3680,7 @@
     const XP_GOAL = 25;
     const XP_MEAL = 10;
     const XP_WATER = 5;
+    const XP_WORKOUT = 25;
     const XP_REMINDER = 15;
 
     const PILLAR_SVG = {
@@ -3721,7 +3715,7 @@
       let xp = 0;
       (Array.isArray(day.goals) ? day.goals : []).forEach(g => { if (g && g.done) xp += XP_GOAL; });
       (Array.isArray(day.meals) ? day.meals : []).forEach(m => { if (m && m.logged) xp += XP_MEAL; });
-      xp += Math.max(0, Number(day.water) || 0) * XP_WATER;
+      xp += (Array.isArray(day.workouts) ? day.workouts : []).filter(w => w && w.done).length * XP_WORKOUT;
       return xp;
     }
     function ensureLifeReminders() {
@@ -4001,7 +3995,7 @@
     }
     const GYM_BADGES = [
       { id: 'boulder', name: 'Boulder Badge', desc: 'Complete your first daily goal', color: '#9CA3AF' },
-      { id: 'cascade', name: 'Cascade Badge', desc: 'Hit your hydration target in a day', color: '#3B82F6' },
+      { id: 'cascade', name: 'Cascade Badge', desc: 'Log and complete your first workout', color: '#3B82F6' },
       { id: 'thunder', name: 'Thunder Badge', desc: 'Reach a 3-day streak', color: '#F59E0B' },
       { id: 'rainbow', name: 'Rainbow Badge', desc: 'Hit your calorie target in a day', color: '#22C55E' },
       { id: 'soul', name: 'Soul Badge', desc: 'Complete 5 workouts or goals', color: '#EC4899' },
@@ -4022,15 +4016,19 @@
     }
     function computeGymBadges() {
       const days = Object.entries(state.days || {});
-      let goalsDone = 0, anyGoal = false, waterHit = false, calHit = false, fullDay = false;
+      let goalsDone = 0, anyGoal = false, workoutHit = false, calHit = false, fullDay = false;
+      let workoutsDone = 0;
       days.forEach(([k, d]) => {
         if (!d) return;
         const g = Array.isArray(d.goals) ? d.goals : [];
         const gd = g.filter(x => x && x.done).length;
         goalsDone += gd;
         if (gd > 0) anyGoal = true;
-        if (g.length && gd === g.length) fullDay = true;
-        if ((Number(d.water) || 0) >= getWaterTarget(k)) waterHit = true;
+        const allW = (Array.isArray(d.workouts) ? d.workouts : []).every(x => x && x.done);
+        if ((g.length || (Array.isArray(d.workouts) && d.workouts.length)) && gd === g.length && allW) fullDay = true;
+        const wd = (Array.isArray(d.workouts) ? d.workouts : []).filter(x => x && x.done).length;
+        workoutsDone += wd;
+        if (wd > 0) workoutHit = true;
         try {
           const totals = getMacroTotals(ensureMealLogs(d));
           const target = getTargetsForDay(k).calories;
@@ -4042,10 +4040,10 @@
       const level = getLevelInfo(computeXpAlen()).level;
       const got = {
         boulder: anyGoal,
-        cascade: waterHit,
+        cascade: workoutHit,
         thunder: streak >= 3,
         rainbow: calHit,
-        soul: goalsDone + lifeDone >= 5,
+        soul: goalsDone + workoutsDone >= 5 || goalsDone + lifeDone >= 5,
         marsh: level >= 5,
         volcano: streak >= 7,
         earth: fullDay,
@@ -4141,6 +4139,9 @@
       buildBackgroundConfetti();
       initAppName();
       initPokedex();
+      bindDayPlanModalEvents();
+      bindProfileModalEvents();
+      bindFoodModalEvents();
       if (isMomMode()) syncMomStateNow();
       if (isAdminMode()) initAdminDebugBar();
     }
@@ -4149,6 +4150,229 @@
     } else {
       bootDailyGlowApp();
     }
+
+    // =========================================================================
+    // v18: WORKOUTS & BURN + OPTIONAL CALORIE TRACKER
+    // =========================================================================
+    const CALORIE_ADDON_KEY = 'alen_calorie_tracker_on';
+    const WORKOUT_TYPES = [
+      { id: 'run', label: 'Jogging / Running', met: 7.0 },
+      { id: 'gym', label: 'Weightlifting / Gym', met: 5.0 },
+      { id: 'hiit', label: 'HIIT', met: 8.0 },
+      { id: 'walk', label: 'Brisk Walk', met: 4.3 },
+      { id: 'cycle', label: 'Cycling', met: 6.8 },
+      { id: 'jumprope', label: 'Jump Rope', met: 11.0 },
+      { id: 'swim', label: 'Swimming', met: 7.0 },
+      { id: 'core', label: 'Core / Abs', met: 3.8 },
+      { id: 'custom', label: 'Custom', met: 5.0 },
+    ];
+    const WORKOUT_INTENSITY = [
+      { id: 'light', label: 'Light', factor: 0.8 },
+      { id: 'moderate', label: 'Moderate', factor: 1 },
+      { id: 'hard', label: 'Hard', factor: 1.25 },
+    ];
+    let workoutDraft = { type: 'run', minutes: 30, intensity: 'moderate', name: '' };
+
+    function calorieAddonOn() {
+      try { return localStorage.getItem(CALORIE_ADDON_KEY) === '1'; } catch (e) { return false; }
+    }
+    function setCalorieAddon(on) {
+      try { localStorage.setItem(CALORIE_ADDON_KEY, on ? '1' : '0'); } catch (e) {}
+    }
+
+    function bodyStats() {
+      const p = getProfile();
+      const kg = (Number(p.weightLbs) || DEFAULT_PROFILE.weightLbs) * 0.45359237;
+      const cm = ((Number(p.heightFt) || 0) * 12 + (Number(p.heightIn) || 0)) * 2.54 || 175;
+      const age = Math.min(90, Math.max(13, Math.round(Number(p.age) || 31)));
+      const sex = p.sex === 'female' ? 'female' : 'male';
+      return { kg, cm, age, sex, p };
+    }
+    // Mifflin-St Jeor resting metabolic rate.
+    function mifflinBmr(b) {
+      return 10 * b.kg + 6.25 * b.cm - 5 * b.age + (b.sex === 'female' ? -161 : 5);
+    }
+    // MET x weight x hours, with the resting share adjusted to this person's own Mifflin-St Jeor RMR
+    // (so weight, height, age and sex all move the estimate).
+    function estimateBurn(typeId, minutes, intensityId, customMet) {
+      const b = bodyStats();
+      const t = WORKOUT_TYPES.find(x => x.id === typeId) || WORKOUT_TYPES[0];
+      const baseMet = t.id === 'custom' && Number(customMet) > 0 ? Number(customMet) : t.met;
+      const inten = WORKOUT_INTENSITY.find(x => x.id === intensityId) || WORKOUT_INTENSITY[1];
+      const met = Math.max(1.2, baseMet * inten.factor);
+      const hours = Math.max(0, Number(minutes) || 0) / 60;
+      const restPerHour = Math.max(1, mifflinBmr(b)) / 24;
+      const active = Math.max(0, met - 1) * b.kg * hours;
+      const resting = restPerHour * hours;
+      return Math.max(0, Math.round(active + resting));
+    }
+    function workoutBurn(w) {
+      if (!w) return 0;
+      return estimateBurn(w.type, w.minutes, w.intensity, w.met);
+    }
+    function burnedKcalForDay(d) {
+      return (d && Array.isArray(d.workouts) ? d.workouts : []).filter(w => w && w.done).reduce((a, w) => a + workoutBurn(w), 0);
+    }
+    function workoutLabel(w) {
+      if (w.name && String(w.name).trim()) return String(w.name).trim();
+      const t = WORKOUT_TYPES.find(x => x.id === w.type);
+      return t ? t.label : 'Workout';
+    }
+    function bodyStatsText() {
+      const b = bodyStats();
+      const p = b.p;
+      return p.heightFt + "'" + p.heightIn + '" · ' + fmtNum(p.weightLbs) + ' lbs · ' + b.age + ' yrs · ' + (b.sex === 'female' ? 'Female' : 'Male');
+    }
+
+    function renderWorkoutsCard(todayData) {
+      const workouts = Array.isArray(todayData.workouts) ? todayData.workouts : [];
+      const burned = burnedKcalForDay(todayData);
+      const doneCount = workouts.filter(w => w.done).length;
+      const preview = estimateBurn(workoutDraft.type, workoutDraft.minutes, workoutDraft.intensity);
+      return `
+        <section id="workoutsCard" class="rounded-[24px] bg-white border border-sage shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-8 h-8 shrink-0 rounded-xl bg-ball/35 flex items-center justify-center text-base">🏋️</span>
+              <div class="min-w-0">
+                <h2 class="text-sm font-extrabold text-charcoal">Workouts &amp; Burn</h2>
+                <p class="text-[11px] font-medium text-charcoal/55">${doneCount} of ${workouts.length} completed</p>
+              </div>
+            </div>
+            <span id="totalBurnedBadge" class="shrink-0 px-2.5 py-1 rounded-full bg-peach/20 text-[#C2410C] text-[10px] font-extrabold">Total Burned: ${fmtNum(burned)} kcal</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold text-charcoal/60 truncate">Body stats: ${escapeHtml(bodyStatsText())}</span>
+            <button type="button" id="editStatsBtn" class="tap-spring shrink-0 px-2.5 py-1 rounded-full bg-sage border border-tealcourt/25 text-tealdark text-[10px] font-extrabold">✎ Edit Stats</button>
+          </div>
+          <div class="rounded-2xl bg-cream/90 border border-sage p-3 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Workout type</span>
+                <select id="workoutTypeSelect" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt">
+                  ${WORKOUT_TYPES.map(t => `<option value="${t.id}" ${t.id === workoutDraft.type ? 'selected' : ''}>${t.label}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Duration (minutes)</span>
+                <input id="workoutMinutesInput" type="number" inputmode="numeric" min="1" max="600" step="1" value="${escapeHtml(workoutDraft.minutes)}" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block">
+                <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Intensity</span>
+                <select id="workoutIntensitySelect" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt">
+                  ${WORKOUT_INTENSITY.map(t => `<option value="${t.id}" ${t.id === workoutDraft.intensity ? 'selected' : ''}>${t.label}</option>`).join('')}
+                </select>
+              </label>
+              <label class="block">
+                <span class="text-[10px] font-bold text-charcoal/60 block mb-0.5">Name (optional)</span>
+                <input id="workoutNameInput" type="text" maxlength="40" value="${escapeHtml(workoutDraft.name)}" placeholder="e.g., Evening run" class="w-full px-2.5 py-2 rounded-xl border border-sage bg-white text-xs font-bold text-charcoal focus:outline-none focus:ring-2 focus:ring-tealcourt" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span id="workoutBurnPreview" class="text-xs font-extrabold text-tealdark">Est. burn: ~${fmtNum(preview)} kcal</span>
+              <button type="button" id="addWorkoutBtn" class="tap-spring px-3.5 py-2 rounded-2xl bg-tealcourt text-white text-xs font-extrabold shadow-sm">+ Add Workout</button>
+            </div>
+            <p class="text-[9px] font-semibold text-charcoal/45 leading-tight">Estimate uses your weight, height, age and sex (MET x body weight, adjusted with your Mifflin-St Jeor resting rate).</p>
+          </div>
+          <div class="space-y-2">
+            ${workouts.length ? workouts.map((w, idx) => `
+              <div class="flex items-center gap-2 p-3 rounded-2xl border ${w.done ? 'bg-ball/20 border-ball' : 'bg-cream border-sage'}">
+                <button type="button" data-workout-toggle="${idx}" aria-label="Toggle ${escapeHtml(workoutLabel(w))} completed" class="workout-toggle tap-spring flex-1 min-w-0 flex items-center justify-between gap-2 text-left">
+                  <span class="flex items-center gap-2.5 min-w-0">${pillarIconHtml('workout', 26, true)}<span class="min-w-0"><span class="block text-xs font-bold text-charcoal truncate ${w.done ? 'line-through opacity-70' : ''}">${escapeHtml(workoutLabel(w))}</span><span class="block text-[10px] font-semibold text-charcoal/55">${fmtNum(w.minutes)} min · ${(WORKOUT_INTENSITY.find(x => x.id === w.intensity) || WORKOUT_INTENSITY[1]).label}</span></span></span>
+                  <span class="flex items-center gap-1.5 shrink-0">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${w.done ? 'bg-peach/25 text-[#C2410C]' : 'bg-white border border-sage text-charcoal/60'}">${w.done ? 'Burned ' + fmtNum(workoutBurn(w)) + ' kcal' : 'Est. ~' + fmtNum(workoutBurn(w)) + ' kcal'}</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${w.done ? 'bg-tealcourt text-white' : 'bg-white border border-sage text-transparent'}">✓</span>
+                  </span>
+                </button>
+                <button type="button" data-workout-remove="${idx}" aria-label="Remove workout" class="workout-remove tap-spring w-6 h-6 shrink-0 rounded-full bg-white border border-sage text-charcoal/50 text-[10px] font-black flex items-center justify-center">×</button>
+              </div>`).join('') : '<p class="text-center text-[11px] font-semibold text-charcoal/50 py-1">No workouts logged yet. Add one to see its estimated burn.</p>'}
+          </div>
+        </section>`;
+    }
+
+    function renderCalorieAddonToggle() {
+      const on = calorieAddonOn() || isBirthday();
+      return `
+        <section id="calorieAddonBar" class="rounded-[20px] bg-white border border-sage shadow-sm px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[9px] font-extrabold uppercase tracking-wider text-charcoal/45">Optional Add-on</p>
+            <h2 class="text-sm font-extrabold text-charcoal">Calorie Tracker: ${on ? 'On' : 'Off'}</h2>
+          </div>
+          <button type="button" id="calorieAddonToggle" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="Calorie tracker ${on ? 'on' : 'off'}" class="calorie-switch tap-spring relative shrink-0 w-12 h-7 rounded-full ${on ? 'bg-tealcourt' : 'bg-sage border border-tealcourt/25'}">
+            <span class="absolute top-0.5 ${on ? 'right-0.5' : 'left-0.5'} w-6 h-6 rounded-full bg-white shadow"></span>
+          </button>
+        </section>`;
+    }
+
+    function renderBurnSummary(todayData) {
+      const burned = burnedKcalForDay(todayData);
+      let eaten = 0;
+      try { eaten = Math.round(getMacroTotals(ensureMealLogs(todayData)).calories || 0); } catch (e) {}
+      const net = eaten - burned;
+      return `<div id="burnSummaryRow" class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-cream border border-sage py-1.5"><p class="text-sm font-black text-tealcourt">${fmtNum(eaten)}</p><p class="text-[9px] font-bold text-charcoal/60">Eaten kcal</p></div>
+          <div class="rounded-xl bg-peach/15 py-1.5"><p class="text-sm font-black text-[#C2410C]">${fmtNum(burned)}</p><p class="text-[9px] font-bold text-charcoal/60">Burned kcal</p></div>
+          <div class="rounded-xl bg-sage/60 py-1.5"><p class="text-sm font-black text-tealdark">${fmtNum(net)}</p><p class="text-[9px] font-bold text-charcoal/60">Net kcal</p></div>
+        </div>`;
+    }
+
+    function updateWorkoutPreview() {
+      const el = document.getElementById('workoutBurnPreview');
+      if (el) el.textContent = 'Est. burn: ~' + fmtNum(estimateBurn(workoutDraft.type, workoutDraft.minutes, workoutDraft.intensity)) + ' kcal';
+    }
+
+    function bindWorkoutEvents() {
+      const typeSel = document.getElementById('workoutTypeSelect');
+      const minInp = document.getElementById('workoutMinutesInput');
+      const intSel = document.getElementById('workoutIntensitySelect');
+      const nameInp = document.getElementById('workoutNameInput');
+      if (typeSel) typeSel.addEventListener('change', () => { workoutDraft.type = typeSel.value; updateWorkoutPreview(); });
+      if (intSel) intSel.addEventListener('change', () => { workoutDraft.intensity = intSel.value; updateWorkoutPreview(); });
+      if (minInp) minInp.addEventListener('input', () => { workoutDraft.minutes = minInp.value; updateWorkoutPreview(); });
+      if (nameInp) nameInp.addEventListener('input', () => { workoutDraft.name = nameInp.value; });
+      const editStats = document.getElementById('editStatsBtn');
+      if (editStats) editStats.addEventListener('click', openProfileModal);
+      const addBtn = document.getElementById('addWorkoutBtn');
+      if (addBtn) addBtn.addEventListener('click', () => {
+        if (isBirthday()) { birthdayLockedNotice(); return; }
+        const mins = Math.round(Number(workoutDraft.minutes));
+        if (!(mins >= 1 && mins <= 600)) { showToast('Enter a duration from 1 to 600 minutes'); return; }
+        const todayData = getTodayData();
+        if (!Array.isArray(todayData.workouts)) todayData.workouts = [];
+        todayData.workouts.push({ id: 'w' + Date.now(), type: workoutDraft.type, minutes: mins, intensity: workoutDraft.intensity, name: String(workoutDraft.name || '').trim(), done: false });
+        workoutDraft.name = '';
+        saveState();
+        showToast('Workout added · Est. ~' + fmtNum(estimateBurn(workoutDraft.type, mins, workoutDraft.intensity)) + ' kcal');
+        render();
+      });
+      document.querySelectorAll('.workout-toggle').forEach(btn => btn.addEventListener('click', () => {
+        if (isBirthday()) { birthdayLockedNotice(); return; }
+        const todayData = getTodayData();
+        const w = (todayData.workouts || [])[Number(btn.dataset.workoutToggle)];
+        if (!w) return;
+        w.done = !w.done;
+        saveState();
+        if (w.done) triggerCelebration(workoutLabel(w) + ' done! Burned ' + fmtNum(workoutBurn(w)) + ' kcal · +25 XP 🔥');
+        render();
+      }));
+      document.querySelectorAll('.workout-remove').forEach(btn => btn.addEventListener('click', () => {
+        if (isBirthday()) { birthdayLockedNotice(); return; }
+        const todayData = getTodayData();
+        if (!Array.isArray(todayData.workouts)) return;
+        todayData.workouts.splice(Number(btn.dataset.workoutRemove), 1);
+        saveState();
+        showToast('Workout removed');
+        render();
+      }));
+      const calToggle = document.getElementById('calorieAddonToggle');
+      if (calToggle) calToggle.addEventListener('click', () => {
+        setCalorieAddon(!calorieAddonOn());
+        render();
+      });
+    }
+
   </script>
 </body>
 </html>
