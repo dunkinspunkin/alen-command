@@ -21,8 +21,8 @@
     })();
   </script>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
-  <link rel="icon" type="image/png" href="./favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
+  <link rel="icon" type="image/png" href="./favicon.png?v=3" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -241,7 +241,10 @@
     }
     .bday-banner.hidden { display: none; }
     html[data-theme="light"] .bday-banner { color: #7A3E12; background: linear-gradient(135deg, #FFF4D6 0%, #FFE3EA 55%, #FFF0D2 100%); border-color: #F1C46A; }
-    .bday-card { position: relative; overflow: hidden; background: linear-gradient(170deg, #1f2630 0%, #26232a 55%, #2a222b 100%); border: 2px solid #B98A36; }
+    .bday-card { position: relative; overflow: hidden; max-height: calc(100dvh - 24px); scrollbar-width: none; -ms-overflow-style: none; background: linear-gradient(170deg, #1f2630 0%, #26232a 55%, #2a222b 100%); border: 2px solid #B98A36; }
+    .bday-card::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .bday-flork { display: block; width: 100%; max-width: 220px; height: auto; margin: 0 auto; border-radius: 16px; background: #FFFFFF; box-shadow: 0 6px 18px rgba(0,0,0,0.28); position: relative; z-index: 2; }
+    @media (max-height: 760px) { .bday-flork { max-width: 180px; } .bday-card { padding-top: 14px !important; padding-bottom: 14px !important; } }
     html[data-theme="light"] .bday-card { background: linear-gradient(170deg, #FFFDF6 0%, #FFF6EA 55%, #FFF0F3 100%); border-color: #F1C46A; }
     .bday-title { background: linear-gradient(90deg, #FCD34D, #FDA4AF 55%, #FBBF24); -webkit-background-clip: text; background-clip: text; color: transparent; }
     html[data-theme="light"] .bday-title { background: linear-gradient(90deg, #C2410C, #DB2777 55%, #B45309); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -347,8 +350,7 @@
 
     <!-- Birthday Celebration Banner (August 26 only) -->
     <button id="birthdayBanner" type="button" class="bday-banner hidden tap-spring">
-      <span aria-hidden="true" style="font-size:18px;">🎂</span>
-      <span>Happy Birthday, Alen! No limits today. Tap to read Kismet's note 🎉</span>
+      <span>Happy Birthday, Alen! Tap to open your birthday card</span>
     </button>
 
     <main id="mainContent" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3 pb-28 space-y-4">
@@ -356,14 +358,14 @@
 
     <!-- Birthday Celebration Modal (August 26 only) -->
     <div id="birthdayModal" class="hidden fixed inset-0 bg-charcoal/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="birthdayTitle">
-      <div class="bday-card w-full max-w-[390px] rounded-3xl p-6 shadow-2xl text-center space-y-4">
+      <div class="bday-card w-full max-w-[390px] rounded-3xl px-5 pt-5 pb-5 shadow-2xl text-center space-y-3">
         <div id="birthdayFx" aria-hidden="true"></div>
         <button id="closeBirthdayModal" type="button" aria-label="Close" class="bday-close absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center font-bold tap-spring" style="z-index:3;">✕</button>
-        <div class="bday-cake text-5xl pt-2" aria-hidden="true" style="position:relative; z-index:2;">🎂</div>
-        <h3 id="birthdayTitle" class="bday-title text-2xl font-black tracking-tight" style="position:relative; z-index:2;">🎂 Happy Birthday, Alen!</h3>
-        <p class="bday-text text-sm font-semibold leading-relaxed" style="position:relative; z-index:2;">Take the day off, no calorie limits, enjoy Mia, Kayla, Coby, and a guilt-free gaming session.</p>
-        <p class="bday-sign text-sm font-extrabold leading-relaxed" style="position:relative; z-index:2;">From Kismet 🎮</p>
-        <button id="birthdayCelebrateBtn" type="button" class="bday-btn w-full py-3 rounded-2xl font-extrabold text-sm tap-spring" style="position:relative; z-index:2;">Celebrate Today 🎉</button>
+        <img class="bday-flork" src="./avatars/birthday-flork.png?v=3" alt="Flork birthday comic" width="583" height="612" />
+        <h3 id="birthdayTitle" class="bday-title text-2xl font-black tracking-tight leading-tight px-6" style="position:relative; z-index:2;">HABADI HABADO HAPPY BIRTHDAY TO YOU!!</h3>
+        <p class="bday-text text-sm font-semibold leading-relaxed" style="position:relative; z-index:2;">Time to sit back and relax...If you guys will have a feast... invite me over hehe</p>
+        <p class="bday-sign text-sm font-extrabold leading-relaxed" style="position:relative; z-index:2;">From Brother from another mother</p>
+        <button id="birthdayCelebrateBtn" type="button" class="bday-btn w-full py-3 rounded-2xl font-extrabold text-sm tap-spring" style="position:relative; z-index:2;">Celebrate Today</button>
       </div>
     </div>
 
@@ -746,10 +748,10 @@
 
     // ---------- Avatar ----------
     const AVATAR_SRCS = {
-      sad: './avatars/alen-sad.webp?v=2',
-      neutral: './avatars/alen-neutral.webp?v=2',
-      happy: './avatars/alen-happy.webp?v=2',
-      proud: './avatars/alen-proud.webp?v=2',
+      sad: './avatars/alen-sad.webp?v=3',
+      neutral: './avatars/alen-neutral.webp?v=3',
+      happy: './avatars/alen-happy.webp?v=3',
+      proud: './avatars/alen-proud.webp?v=3',
     };
     const AVATAR_MODES = ['sad', 'neutral', 'happy', 'proud'];
     AVATAR_MODES.forEach(m => { const img = new Image(); img.src = AVATAR_SRCS[m]; });
@@ -2527,7 +2529,7 @@
           <div id="bbArena" class="bb-arena">
             <div class="bb-ground"></div>
             <div id="bbHero" class="bb-hero">
-              <img id="bbHeroImg" src="./avatars/alen-neutral.webp?v=2" alt="Alen and Coby" class="w-full h-full object-contain pixel-canvas pointer-events-none" />
+              <img id="bbHeroImg" src="./avatars/alen-neutral.webp?v=3" alt="Alen and Coby" class="w-full h-full object-contain pixel-canvas pointer-events-none" />
             </div>
             <div id="bbBoss" class="bb-boss flex items-center justify-center">
               <span id="bbBossEmoji" class="pixel-canvas" style="font-size:72px; line-height:1; filter: drop-shadow(0 0 10px ${boss.color});">${boss.emoji}</span>
@@ -2727,10 +2729,6 @@
         const delay = -((i * 0.37) % 4);
         html += '<span class="bday-confetti" style="left:' + left.toFixed(1) + '%;background:' + colors[i % colors.length] + ';animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(2) + 's;' + (i % 2 ? 'border-radius:50%;height:8px;' : '') + '"></span>';
       }
-      const spots = [[8, 10], [86, 12], [14, 62], [84, 58], [50, 4], [72, 84]];
-      spots.forEach((p, i) => {
-        html += '<span class="bday-sparkle" style="left:' + p[0] + '%;top:' + p[1] + '%;animation-delay:' + (i * 0.45).toFixed(2) + 's;">' + (i % 2 ? '✨' : '💖') + '</span>';
-      });
       fx.innerHTML = html;
     }
     function buildBackgroundConfetti() {
@@ -2867,8 +2865,12 @@
       el.classList.toggle('hidden', !isChristmas);
       el.classList.toggle('flex', isChristmas);
     }
+    // Birthday mode is August 26 only. The preview flag is read from the current URL only and is never stored.
+    function isBirthdayPreview() {
+      try { return new URLSearchParams(window.location.search).get('previewBirthday') === '1'; } catch (e) { return false; }
+    }
     function isBirthdayToday() {
-      try { if (new URLSearchParams(window.location.search).get('previewBirthday') === '1') return true; } catch (e) {}
+      if (isBirthdayPreview()) return true;
       const now = new Date();
       return (now.getMonth() + 1) === 8 && now.getDate() === 26;
     }
@@ -2901,8 +2903,7 @@
       banner.classList.remove('hidden');
       let seen = false;
       try { seen = localStorage.getItem(birthdaySeenKey()) === '1'; } catch (e) {}
-      let preview = false;
-      try { preview = new URLSearchParams(window.location.search).get('previewBirthday') === '1'; } catch (e) {}
+      const preview = isBirthdayPreview();
       if (!seen || preview) openBirthdayModal();
     }
 

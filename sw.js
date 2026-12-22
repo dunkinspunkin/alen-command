@@ -1,5 +1,5 @@
 // Service worker for "Alen, Tactical Hub": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-043000';
+const SW_VERSION = 'v20261222-130000';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -9,6 +9,7 @@ const SHELL_ASSETS = [
   './icon-512.png',
   './apple-touch-icon.png',
   './favicon.png',
+  './avatars/birthday-flork.png',
 ];
 
 self.addEventListener('install', (event) => {
