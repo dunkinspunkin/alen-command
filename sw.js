@@ -1,5 +1,5 @@
 // Service worker for "Alen's Daily Routine": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261222-210000';
+const SW_VERSION = 'v20261223-121000';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
@@ -86,7 +86,16 @@ self.addEventListener('push', (event) => {
     tag: data.tag || 'alen-command',
     data: { url: data.url || './' },
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    self.registration.showNotification(title, options).then(() =>
+      // Tell any open app windows so they can play the Pokemon chime.
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+        for (const client of list) {
+          try { client.postMessage({ type: 'PUSH_RECEIVED', title, body: options.body, tag: options.tag }); } catch (e) {}
+        }
+      }),
+    ).catch(() => {}),
+  );
 });
 
 self.addEventListener('notificationclick', (event) => {
