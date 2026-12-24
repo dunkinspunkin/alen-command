@@ -1,5 +1,5 @@
 // Service worker for "Alen's Daily Routine": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261224-182000';
+const SW_VERSION = 'v20261224-194500';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
