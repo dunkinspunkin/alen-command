@@ -3,7 +3,6 @@
   "short_name": "Alen",
   "description": "Alen's daily routine planner for jogs, workouts, to-dos, and reminders for Kayla, Mia, and Coby.",
   "scope": "./",
-  "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#090e17",
