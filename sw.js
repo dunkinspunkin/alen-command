@@ -1,6 +1,7 @@
 // Service worker for "Alen's Daily Routine": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261230-tidy';
+const SW_VERSION = 'v20261230-qafix';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
+const TAILWIND_CDN_URL = 'https://cdn.tailwindcss.com';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -30,7 +31,12 @@ const SHELL_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+      .then((cache) => Promise.all([
+        cache.addAll(SHELL_ASSETS).catch(() => {}),
+        fetch(new Request(TAILWIND_CDN_URL, { mode: 'no-cors' }))
+          .then((res) => { if (res && (res.ok || res.type === 'opaque')) return cache.put(TAILWIND_CDN_URL, res); })
+          .catch(() => {}),
+      ]))
       .then(() => self.skipWaiting()),
   );
 });
@@ -38,7 +44,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('alen-command-shell-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -48,6 +54,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Never cache cross-origin requests
+  if (url.origin === 'https://cdn.tailwindcss.com') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(TAILWIND_CDN_URL).then((cached) => {
+          const net = fetch(new Request(req.url, { mode: 'no-cors' }))
+            .then((res) => {
+              if (res && (res.ok || res.type === 'opaque')) cache.put(TAILWIND_CDN_URL, res.clone()).catch(() => {});
+              return res;
+            })
+            .catch(() => cached);
+          return cached || net;
+        })
+      )
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;
 
