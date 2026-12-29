@@ -1,5 +1,5 @@
 // Service worker for "Alen's Daily Routine": seamless auto-updates + Web Push notifications.
-const SW_VERSION = 'v20261229-food-parser';
+const SW_VERSION = 'v20261229-food-preview';
 const CACHE_NAME = 'alen-command-shell-' + SW_VERSION;
 const SHELL_ASSETS = [
   './',
